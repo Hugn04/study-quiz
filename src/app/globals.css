@@ -1,0 +1,306 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+/* ---------------------------------------------------------------------------
+ * Breakpoints — thay cho `screens` trong tailwind.config.ts cũ.
+ * Tailwind v4 chỉ map breakpoint min-width qua --breakpoint-*; các screen
+ * max-width / range (xlg, xsm, tablet) được khai báo bằng @custom-variant.
+ * ------------------------------------------------------------------------- */
+@theme {
+  --breakpoint-*: initial; /* xoá toàn bộ breakpoint mặc định của Tailwind */
+  --breakpoint-sm: 640px;
+  --breakpoint-lg: 1025px;
+}
+
+@custom-variant xlg (@media (max-width: 1024px));
+@custom-variant xsm (@media (max-width: 639px));
+@custom-variant tablet (@media (min-width: 640px) and (max-width: 1024px));
+
+/* ---------------------------------------------------------------------------
+ * Token màu của HugnQuiz (port từ GlobalStyle.scss cũ).
+ * Giá trị thật nằm ở :root / .dark bên dưới → đổi theme chỉ cần toggle class
+ * `dark` trên <html>.
+ *   text-text, bg-surface, bg-theme, border-disable, bg-disable, shadow-app,
+ *   text-primary / bg-primary (cam), text-on-primary
+ * ------------------------------------------------------------------------- */
+@theme inline {
+  --font-display: var(--font-inter), sans-serif;
+  --color-text: var(--text-color);
+  --color-surface: var(--background-color);
+  --color-theme: var(--theme-color);
+  --color-disable: var(--disable-color);
+  --color-on-primary: var(--on-primary);
+  --shadow-app: var(--box-shadow);
+  --shadow-account: 0 2px 4px rgb(0 0 0 / 0.1), 0 8px 16px rgb(0 0 0 / 0.1);
+}
+
+/* ---------------------------------------------------------------------------
+ * Map biến thiết kế cho Tailwind utilities (shadcn/ui) — thay cho phần
+ * `@theme inline` cũ; KHÔNG còn @config trỏ tới tailwind.config.ts.
+ * ------------------------------------------------------------------------- */
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-inter), sans-serif;
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
+  --radius-4xl: calc(var(--radius) + 16px);
+}
+
+/* ---------------------------------------------------------------------------
+ * Utilities tự định nghĩa — thay cho plugin addUtilities trong config cũ.
+ * ------------------------------------------------------------------------- */
+@utility flex-center {
+  @apply flex items-center justify-center;
+}
+@utility flex-y-center {
+  @apply flex items-center;
+}
+@utility flex-x-center {
+  @apply flex justify-center;
+}
+@utility absolute-center {
+  @apply absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2;
+}
+@utility absolute-x-center {
+  @apply absolute left-1/2 -translate-x-1/2;
+}
+@utility absolute-y-center {
+  @apply absolute top-1/2 -translate-y-1/2;
+}
+
+/* ---------------------------------------------------------------------------
+ * Hệ rem responsive: 1rem = 1vw (desktop) / 4.2667vw (mobile <640px).
+ * Mọi giá trị rem trong UI sẽ co giãn theo viewport.
+ * ------------------------------------------------------------------------- */
+html {
+  font-size: 1vw;
+}
+
+@media (max-width: 639px) {
+  html {
+    font-size: 4.26666667vw;
+  }
+}
+
+body {
+  text-rendering: optimizeLegibility;
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-font-smoothing: antialiased;
+  overscroll-behavior: none;
+  touch-action: manipulation;
+  -webkit-user-drag: none;
+  -ms-content-zooming: none;
+  vertical-align: baseline;
+  position: relative;
+}
+
+/* Ẩn thanh cuộn */
+.hidden_scroll {
+  overflow: -moz-scrollbars-none;
+  -ms-overflow-style: none;
+}
+
+.hidden_scroll::-webkit-scrollbar {
+  width: 0 !important;
+  display: none !important;
+}
+
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+input:-webkit-autofill:active {
+  transition: background-color 5000s ease-in-out 0s;
+  -webkit-text-fill-color: currentColor !important;
+}
+
+/* Ẩn nút tăng/giảm trên tất cả trình duyệt */
+input[type="number"] {
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+
+/* Ẩn trên WebKit (Chrome, Safari, Edge) */
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+:root {
+  /* HugnQuiz */
+  --text-color: rgb(17, 24, 39);
+  --disable-color: rgba(0, 0, 0, 0.12);
+  --box-shadow:
+    0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  --background-color: rgb(255, 255, 255);
+  --theme-color: rgb(233, 233, 233);
+  --on-primary: rgb(255, 255, 255);
+
+  --radius: 0.625rem;
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.145 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.145 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.145 0 0);
+  --primary: rgb(255, 127, 72);
+  --primary-foreground: rgb(255, 255, 255);
+  --secondary: oklch(0.97 0 0);
+  --secondary-foreground: oklch(0.205 0 0);
+  --muted: oklch(0.97 0 0);
+  --muted-foreground: oklch(0.556 0 0);
+  --accent: oklch(0.97 0 0);
+  --accent-foreground: oklch(0.205 0 0);
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: oklch(0.922 0 0);
+  --input: oklch(0.922 0 0);
+  --ring: oklch(0.708 0 0);
+  --chart-1: oklch(0.646 0.222 41.116);
+  --chart-2: oklch(0.6 0.118 184.704);
+  --chart-3: oklch(0.398 0.07 227.392);
+  --chart-4: oklch(0.828 0.189 84.429);
+  --chart-5: oklch(0.769 0.188 70.08);
+  --sidebar: oklch(0.985 0 0);
+  --sidebar-foreground: oklch(0.145 0 0);
+  --sidebar-primary: oklch(0.205 0 0);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.97 0 0);
+  --sidebar-accent-foreground: oklch(0.205 0 0);
+  --sidebar-border: oklch(0.922 0 0);
+  --sidebar-ring: oklch(0.708 0 0);
+}
+
+.dark {
+  /* HugnQuiz */
+  --text-color: rgb(255, 255, 255);
+  --disable-color: #e0e0e0;
+  --box-shadow:
+    0 4px 6px -1px rgba(255, 255, 255, 0.1),
+    0 2px 4px -1px rgba(255, 255, 255, 0.06);
+  --background-color: rgb(43, 49, 55);
+  --theme-color: rgb(31, 37, 39);
+
+  --background: oklch(0.145 0 0);
+  --foreground: oklch(0.985 0 0);
+  --card: oklch(0.205 0 0);
+  --card-foreground: oklch(0.985 0 0);
+  --popover: oklch(0.205 0 0);
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: rgb(255, 127, 72);
+  --primary-foreground: rgb(255, 255, 255);
+  --secondary: oklch(0.269 0 0);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.269 0 0);
+  --muted-foreground: oklch(0.708 0 0);
+  --accent: oklch(0.269 0 0);
+  --accent-foreground: oklch(0.985 0 0);
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.556 0 0);
+  --chart-1: oklch(0.488 0.243 264.376);
+  --chart-2: oklch(0.696 0.17 162.48);
+  --chart-3: oklch(0.769 0.188 70.08);
+  --chart-4: oklch(0.627 0.265 303.9);
+  --chart-5: oklch(0.645 0.246 16.439);
+  --sidebar: oklch(0.205 0 0);
+  --sidebar-foreground: oklch(0.985 0 0);
+  --sidebar-primary: oklch(0.488 0.243 264.376);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.269 0 0);
+  --sidebar-accent-foreground: oklch(0.985 0 0);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.556 0 0);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+    /* Như bản cũ: mọi phần tử mặc định 16px (KHÔNG kế thừa từ cha) →
+       đặt text-* trực tiếp lên phần tử chứa chữ. */
+    font-size: 1rem;
+    text-decoration: none;
+  }
+  html *,
+  *::before,
+  *::after {
+    transition: background-color ease 0.5s;
+  }
+  body {
+    @apply bg-theme text-text font-sans;
+  }
+  a {
+    color: var(--text-color);
+  }
+  /* normalize.css bản cũ giữ heading/b/strong in đậm (preflight Tailwind reset về normal). */
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6,
+  b,
+  strong {
+    font-weight: bold;
+  }
+  input {
+    outline: none;
+  }
+  html *::-webkit-scrollbar {
+    width: 0.5rem;
+  }
+  html *::-webkit-scrollbar-thumb {
+    border-radius: 0.25rem;
+    background-color: rgba(0, 0, 0, 0.2);
+  }
+  html *::-webkit-scrollbar-track {
+    background-color: transparent;
+  }
+}
+
+/* Soạn đề toàn màn hình (ExamEditor): ẩn header của app — header có z-100 nên
+   lớp phủ z-40 không che được, mà nâng lớp phủ lên thì popup / tooltip (z-50) bị chìm. */
+html[data-exam-focus] [data-app-header] {
+  visibility: hidden;
+}
+
+/* react-toastify: đẩy toast xuống dưới header (70px) */
+.Toastify__toast-container {
+  top: 4.375rem;
+}
