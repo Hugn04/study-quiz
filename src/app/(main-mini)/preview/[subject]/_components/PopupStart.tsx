@@ -1,84 +1,162 @@
 "use client";
 
-import { faGear } from "@fortawesome/free-solid-svg-icons";
+import {
+  faCirclePlay,
+  faShuffle,
+  faTableList,
+} from "@fortawesome/free-solid-svg-icons";
+import type { IconDefinition } from "@fortawesome/fontawesome-svg-core";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useRouter } from "next/navigation";
-import { useRef, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 
-import Button from "@/components/Button";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import ROUTES from "@/configs/routes";
 import { setNavState } from "@/hooks/useNavState";
+import { cn } from "@/lib/utils";
 
 type PopupStartProps = {
-  /** Nội dung nút mở popup (bản cũ truyền cả element `trigger`). */
+  /** Nội dung nút mở popup. */
   children: ReactNode;
   /** Slug của đề → /exam/<slug> */
   slug: string;
+  examName?: string;
+  numQuestion?: number;
+  className?: string;
 };
 
-export default function PopupStart({ children, slug }: PopupStartProps) {
+function OptionToggle({
+  icon,
+  title,
+  description,
+  checked,
+  onChange,
+}: {
+  icon: IconDefinition;
+  title: string;
+  description: string;
+  checked: boolean;
+  onChange: (checked: boolean) => void;
+}) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={checked}
+      onClick={() => onChange(!checked)}
+      className={cn(
+        "flex w-full cursor-pointer items-center gap-3 rounded-xl border border-solid p-3 text-left transition-colors",
+        checked
+          ? "border-primary/50 bg-primary/5"
+          : "border-disable bg-surface hover:bg-theme",
+      )}
+    >
+      <span
+        className={cn(
+          "flex h-9 w-9 shrink-0 items-center justify-center rounded-lg",
+          checked ? "bg-primary/15 text-primary" : "bg-theme text-text/60",
+        )}
+      >
+        <FontAwesomeIcon className="text-sm" icon={icon} />
+      </span>
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span className="text-sm font-medium">{title}</span>
+        <span className="text-xs text-text/60">{description}</span>
+      </span>
+      {/* Công tắc */}
+      <span
+        className={cn(
+          "relative h-5 w-9 shrink-0 rounded-full transition-colors",
+          checked ? "bg-primary" : "bg-text/20",
+        )}
+      >
+        <span
+          className={cn(
+            "absolute top-0.5 left-0.5 h-4 w-4 rounded-full bg-white shadow transition-transform",
+            checked && "translate-x-4",
+          )}
+        />
+      </span>
+    </button>
+  );
+}
+
+export default function PopupStart({
+  children,
+  slug,
+  examName,
+  numQuestion,
+  className,
+}: PopupStartProps) {
   const [open, setOpen] = useState(false);
-  const isQuestionShuffle = useRef<HTMLInputElement>(null);
-  const isAnswerShuffle = useRef<HTMLInputElement>(null);
-  const test = useRef<HTMLInputElement>(null);
+  const [isQuestionShuffle, setQuestionShuffle] = useState(false);
+  const [isAnswerShuffle, setAnswerShuffle] = useState(false);
   const router = useRouter();
 
   const handleStart = () => {
     const path = ROUTES.conTest(slug);
-    setNavState(path, {
-      isQuestionShuffle: isQuestionShuffle.current?.checked,
-      isAnswerShuffle: isAnswerShuffle.current?.checked,
-      test: test.current?.checked,
-    });
+    setNavState(path, { isQuestionShuffle, isAnswerShuffle, test: false });
     router.push(path);
   };
 
   return (
     <>
-      {/* Không dùng DialogTrigger asChild: Button gọi onClick() không kèm event → Radix lỗi. */}
-      <Button variant="primary" onClick={() => setOpen(true)}>
-        {children}
-      </Button>
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        className={cn(
+          "flex h-11 cursor-pointer items-center justify-center gap-2 rounded-lg border-none bg-primary px-6 text-white transition-[filter] hover:brightness-95 active:brightness-90",
+          className,
+        )}
+      >
+        <FontAwesomeIcon className="text-sm" icon={faCirclePlay} />
+        <span className="text-base font-semibold">{children}</span>
+      </button>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent
           aria-describedby={undefined}
-          className="block w-1/2 max-w-[90%] gap-0 rounded-[0.3125rem] border-[#d7d7d7] bg-surface p-4 text-text shadow-none sm:max-w-[90%] sm:rounded-[0.3125rem] [&>button:last-child]:hidden"
+          className="flex w-[28rem] max-w-[92%] flex-col gap-5 rounded-2xl border-disable bg-surface p-6 text-text sm:rounded-2xl"
         >
-          <div className="bg-surface text-text">
+          <div className="flex flex-col gap-1 pr-6">
             <DialogTitle asChild>
-              <h1 className="text-center text-lg leading-normal font-normal tracking-normal">
-                CHỌN CHẾ ĐỘ THI
-              </h1>
+              <h2 className="text-lg font-semibold">Sẵn sàng làm bài?</h2>
             </DialogTitle>
-            <div className="flex p-0">
-              <FontAwesomeIcon icon={faGear} />
-              <h3 className="ml-2 font-normal">Cài đặt đề thi</h3>
-            </div>
-
-            <div className="mb-2 flex xsm:flex-col [&_*]:mr-3 [&_*]:py-2 [&_input]:h-4 [&_input]:w-4 [&_input]:border-none">
-              <div>
-                <input ref={isQuestionShuffle} type="checkbox" />
-                <label>Tự động đảo câu hỏi</label>
-              </div>
-              <div>
-                <input ref={isAnswerShuffle} type="checkbox" />
-                <label>Tự động đảo câu trả lời</label>
-              </div>
-              <div className="hidden">
-                <input ref={test} type="checkbox" />
-                <label>Thi thử</label>
-              </div>
-            </div>
-
-            <Button
-              onClick={handleStart}
-              className="w-full justify-center"
-              variant="primary"
-            >
-              Bắt đầu vào thi
-            </Button>
+            {examName && (
+              <p className="text-sm text-text/60">
+                {examName}
+                {numQuestion ? ` · ${numQuestion} câu` : ""}
+              </p>
+            )}
           </div>
+
+          <div className="flex flex-col gap-2">
+            <span className="text-xs font-semibold tracking-wide text-text/50 uppercase">
+              Tuỳ chọn
+            </span>
+            <OptionToggle
+              icon={faTableList}
+              title="Đảo thứ tự câu hỏi"
+              description="Mỗi lần thi câu hỏi xuất hiện theo thứ tự khác"
+              checked={isQuestionShuffle}
+              onChange={setQuestionShuffle}
+            />
+            <OptionToggle
+              icon={faShuffle}
+              title="Đảo thứ tự đáp án"
+              description="Tránh nhớ vị trí A/B/C/D thay vì nhớ nội dung"
+              checked={isAnswerShuffle}
+              onChange={setAnswerShuffle}
+            />
+          </div>
+
+          <button
+            type="button"
+            onClick={handleStart}
+            className="flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-lg border-none bg-primary text-white transition-[filter] hover:brightness-95"
+          >
+            <FontAwesomeIcon className="text-sm" icon={faCirclePlay} />
+            <span className="text-base font-semibold">Bắt đầu vào thi</span>
+          </button>
         </DialogContent>
       </Dialog>
     </>

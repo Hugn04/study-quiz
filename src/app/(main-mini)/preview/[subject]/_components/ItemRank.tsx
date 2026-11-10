@@ -1,7 +1,5 @@
 "use client";
 
-import { faTrophy } from "@fortawesome/free-solid-svg-icons";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import type { ReactNode } from "react";
 
 import Avatar from "@/components/Avatar";
@@ -13,43 +11,56 @@ type ItemRankProps = {
   rank: number;
   point: number;
   userInfo: User;
+  /** Dòng của chính mình → tô nổi. */
+  isMe?: boolean;
   children: ReactNode;
+};
+
+const MEDAL: Record<number, string> = {
+  1: "bg-[#f8cc3b] text-[#5c4300]",
+  2: "bg-[#cfd6dd] text-[#3a4450]",
+  3: "bg-[#e0a07a] text-[#4d2410]",
 };
 
 export default function ItemRank({
   rank = 1,
   point = 0,
   userInfo,
+  isMe = false,
   children,
 }: ItemRankProps) {
   return (
     <div
       className={cn(
-        "mb-2 flex h-[3.75rem] items-center justify-around rounded-lg bg-white text-black shadow-app",
-        rank === 1 && "bg-[#f5dfad]",
-        rank === 2 && "bg-[#60e6f2]",
-        rank === 3 && "bg-[#f76f79]",
+        "flex items-center gap-3 rounded-lg px-2 py-2 transition-colors hover:bg-theme",
+        isMe && "bg-primary/8 hover:bg-primary/10",
       )}
     >
-      <h1 className="px-2 text-xl font-bold">{rank}</h1>
+      <span
+        className={cn(
+          "flex h-7 w-7 shrink-0 items-center justify-center rounded-full",
+          MEDAL[rank] ?? "bg-theme text-text/60",
+        )}
+      >
+        <span className="text-xs font-bold">{rank}</span>
+      </span>
       <Avatar
         url={userInfo.avatar}
-        size={50}
+        size={36}
         frameUrl={userInfo.role === "admin" ? IMAGES.frame : ""}
       />
-      <div className="w-[10.625rem] overflow-hidden text-ellipsis whitespace-nowrap [&_*]:text-black">
+      <div className="min-w-0 flex-1 truncate text-sm font-medium [&_*]:text-sm">
         {children}
       </div>
-      <div className={cn(rank === 1 && "font-bold")}>{point}đ</div>
-      <FontAwesomeIcon
+      <span
         className={cn(
-          "text-transparent",
-          rank === 1 && "text-[#f8cc3b]",
-          rank === 2 && "text-[#adb6bf]",
-          rank === 3 && "text-[#bc6456]",
+          "shrink-0 text-sm tabular-nums",
+          rank <= 3 ? "font-bold" : "font-medium text-text/70",
         )}
-        icon={faTrophy}
-      />
+      >
+        {point}
+        <span className="text-xs font-normal text-text/50"> đ</span>
+      </span>
     </div>
   );
 }

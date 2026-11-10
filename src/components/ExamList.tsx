@@ -2,12 +2,8 @@ import { Suspense } from "react";
 
 import CardExample, { EXAM_GRID_CLASS } from "@/components/CardExample";
 import PageExample from "@/components/PageExample";
-import {
-  getExamList,
-  getSectors,
-  type ExamFilter,
-  type ExamListUrl,
-} from "@/services/exam";
+import { getExamList, getSectors, type ExamListUrl } from "@/services/exam";
+import { parseExamQuery } from "@/utils/examFilter";
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
@@ -23,17 +19,12 @@ async function ExamListData({
   searchParams: SearchParams;
 }) {
   const sp = await searchParams;
-  // Cùng giá trị mặc định với state bộ lọc trong PageExample.
-  const filter: ExamFilter = {
-    search: first(sp.search) ?? "",
-    sector: first(sp.sector) ?? "",
-    orderBy: first(sp.orderBy) ?? "count_test",
-    sort: first(sp.sort) ?? "desc",
-  };
+  // Cùng cách đọc URL với PageExample (utils/examFilter).
+  const query = parseExamQuery((key) => first(sp[key]));
   const page = first(sp.page) ?? "1";
 
   const [initialData, initialSectors] = await Promise.all([
-    getExamList(url, filter, page),
+    getExamList(url, query, page),
     getSectors(),
   ]);
 

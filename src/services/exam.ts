@@ -9,6 +9,7 @@ import type {
   Score,
   Sector,
 } from "@/types/exam";
+import { toApiParams, type ExamQuery } from "@/utils/examFilter";
 import profilePath from "@/utils/profilePath";
 
 /** `examples` công khai; 2 loại còn lại là của người dùng đang đăng nhập. */
@@ -17,20 +18,9 @@ export type ExamListUrl =
   | "users/me/examples"
   | "users/me/favorites";
 
-export type ExamFilter = {
-  search: string;
-  sector: string;
-  orderBy: string;
-  sort: string;
-};
-
 /** Danh sách đề (có lọc + trang). */
-export function getExamList(
-  url: ExamListUrl,
-  filter: ExamFilter,
-  page: string,
-) {
-  return serverGet<Pagegination>(url, { ...filter, page });
+export function getExamList(url: ExamListUrl, query: ExamQuery, page: string) {
+  return serverGet<Pagegination>(url, { ...toApiParams(query), page });
 }
 
 export function getSectors() {
