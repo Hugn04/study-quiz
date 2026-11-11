@@ -10,10 +10,15 @@ import ROUTES from "@/configs/routes";
 import { cn } from "@/lib/utils";
 import { useAppSelector } from "@/redux/hooks";
 import type { PartQuestion } from "@/types/exam";
-import convertExampleToText from "@/utils/convertExampleToText";
+
+import ResultReview from "./ResultReview";
 
 type PopupFinallyProps = {
   partQuestions: PartQuestion[];
+  /** Điểm thang 10 (`scoreOf`). */
+  score: number;
+  /** Có câu sai để "Làm lại câu sai". */
+  canRetryWrong?: boolean;
   onOpen?: () => void;
   exampleResult: {
     id: number;
@@ -32,6 +37,8 @@ const RATE_CLASS = {
   poor: "bg-[orange]",
   bad: "bg-[red]",
 } as const;
+
+const mobileAction = "xsm:ml-0! xsm:h-11 xsm:justify-center xsm:px-2";
 
 const getRate = (score: number) => {
   if (score === 10) {
@@ -72,6 +79,8 @@ const getRate = (score: number) => {
 
 export default function PopupFinally({
   partQuestions,
+  score,
+  canRetryWrong = true,
   onOpen = () => {},
   exampleResult,
   getTime,
@@ -80,7 +89,7 @@ export default function PopupFinally({
 }: PopupFinallyProps) {
   const numQuestion = useAppSelector((state) => state.contest.numQuestion);
   const result = useAppSelector((state) => state.contest.result);
-  const score = (10 / (numQuestion ?? 0)) * result.correct;
+  const totalPoints = useAppSelector((state) => state.contest.totalPoints);
   const rate = getRate(score);
   const [time] = useState(getTime);
 
@@ -99,23 +108,23 @@ export default function PopupFinally({
     >
       <DialogContent
         aria-describedby={undefined}
-        className="block h-[90%] w-[90%] max-w-[90%] gap-0 rounded-[0.3125rem] border-[#d7d7d7] bg-surface p-4 text-text shadow-none sm:max-w-[90%] sm:rounded-[0.3125rem] [&>button:last-child]:hidden"
+        className="block h-[90%] w-[90%] max-w-[90%] gap-0 overflow-y-auto overscroll-contain rounded-[0.3125rem] border-[#d7d7d7] bg-surface p-4 text-text shadow-none sm:max-w-[90%] sm:rounded-[0.3125rem] xsm:h-auto xsm:max-h-[calc(100dvh-2rem)] xsm:w-[calc(100%-1.5rem)] xsm:max-w-[calc(100%-1.5rem)] xsm:rounded-xl xsm:p-3 xsm:pb-[calc(0.75rem+env(safe-area-inset-bottom))] [&>button:last-child]:hidden"
       >
         <div className="bg-surface text-text">
           <DialogTitle asChild>
             <div className="text-center leading-normal font-normal tracking-normal">
-              <h1 className="text-[1.625rem] font-medium">
+              <h1 className="text-[1.625rem] font-medium xsm:text-xl">
                 KẾT QUẢ LÀM BÀI THI
               </h1>
-              <h1 className="text-[1.625rem] font-medium">
+              <h1 className="text-[1.625rem] font-medium wrap-break-word xsm:text-lg">
                 {exampleResult.name}
               </h1>
             </div>
           </DialogTitle>
-          <div className="mt-4 flex h-full">
+          <div className="mt-4 flex xsm:flex-col">
             <div className="flex-4 border-r border-solid border-black xsm:border-none">
               <div className="w-full text-center">
-                <div className="text-center text-[1.625rem] font-semibold">
+                <div className="text-center text-[1.625rem] font-semibold xsm:text-xl">
                   Chúc mừng
                 </div>
                 <Image
@@ -124,13 +133,13 @@ export default function PopupFinally({
                   width={600}
                   height={600}
                   unoptimized
-                  className="mx-auto h-auto w-[60%]"
+                  className="mx-auto h-auto w-[60%] xsm:w-[40%]"
                 />
                 <div>Bạn đã hoàn thành phần thi</div>
               </div>
               <div className="flex flex-col items-center">
                 <div className="mt-2 text-[1.75rem] font-bold">
-                  {Math.round(score * 10) / 10} điểm
+                  {score} điểm
                 </div>
 
                 <div className="mt-2 flex items-center">
@@ -145,32 +154,50 @@ export default function PopupFinally({
                   </div>
                 </div>
                 <div className="p-2 text-center">{rate.advice}</div>
-                <div className="mt-2 flex w-full justify-around">
+                <div className="mt-2 flex w-full flex-wrap justify-around gap-2">
                   <div>
                     Số câu đúng: {result.correct}/{numQuestion}
                   </div>
+                  {totalPoints !== numQuestion && (
+                    <div>
+                      Điểm đạt: {result.earned}/{totalPoints}
+                    </div>
+                  )}
                   <div>Thời gian làm bài: {time}</div>
                 </div>
               </div>
             </div>
-            <div
-              className="ml-2 h-[31.25rem] flex-7 overflow-hidden overflow-y-auto rounded-lg border border-solid border-black p-4 xsm:hidden"
-              dangerouslySetInnerHTML={{
-                __html: convertExampleToText(partQuestions, "<br>"),
-              }}
-            ></div>
+            <ResultReview
+              partQuestions={partQuestions}
+              className="ml-2 h-[31.25rem] flex-7 xsm:mt-4 xsm:ml-0 xsm:h-auto"
+            />
           </div>
-          <div className="mt-4 flex justify-end">
-            <Button variant="primary" onClick={handleRetryExample}>
+          {/* Mobile: lưới 2 cột, nút cao ≥ 44px; "Thoát" chiếm cả hàng */}
+          <div className="mt-4 flex flex-wrap justify-end gap-y-2 xsm:grid xsm:grid-cols-2 xsm:gap-2">
+            <Button
+              variant="primary"
+              onClick={handleRetryExample}
+              disable={!canRetryWrong}
+              disabled={!canRetryWrong}
+              title={canRetryWrong ? undefined : "Không có câu sai để làm lại"}
+              className={mobileAction}
+            >
               Làm lại câu sai
             </Button>
-            <Button variant="primary" onClick={handleRetry}>
+            <Button
+              variant="primary"
+              onClick={handleRetry}
+              className={mobileAction}
+            >
               Làm lại bài thi
             </Button>
             <Button
               variant="primary"
               to={ROUTES.exam}
-              className="bg-[red] hover:bg-[red]"
+              className={cn(
+                mobileAction,
+                "bg-[red] hover:bg-[red] xsm:col-span-2",
+              )}
             >
               Thoát
             </Button>

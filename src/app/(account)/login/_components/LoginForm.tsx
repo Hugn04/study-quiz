@@ -132,7 +132,7 @@ export default function LoginForm() {
               type="button"
               onClick={handleForgotPassword}
               disabled={busy}
-              className="cursor-pointer border-none bg-transparent p-0 text-xs font-medium text-primary hover:underline disabled:cursor-default disabled:opacity-60"
+              className="cursor-pointer border-none bg-transparent p-0 text-xs font-medium text-primary hover:underline disabled:cursor-default disabled:opacity-60 xsm:-my-1.5 xsm:py-1.5 xsm:text-sm"
             >
               {sendingReset ? "Đang gửi..." : "Quên mật khẩu?"}
             </button>

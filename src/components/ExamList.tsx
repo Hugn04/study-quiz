@@ -1,7 +1,6 @@
 import { Suspense } from "react";
 
-import CardExample, { EXAM_GRID_CLASS } from "@/components/CardExample";
-import PageExample from "@/components/PageExample";
+import PageExample, { ExamListSkeleton } from "@/components/PageExample";
 import { getExamList, getSectors, type ExamListUrl } from "@/services/exam";
 import { parseExamQuery } from "@/utils/examFilter";
 
@@ -34,22 +33,6 @@ async function ExamListData({
       initialData={initialData}
       initialSectors={initialSectors}
     />
-  );
-}
-
-function ExamListSkeleton() {
-  return (
-    <div className="flex h-full w-full flex-col overflow-hidden">
-      {/* Chỗ của thanh lọc (giữ đúng chiều cao để không giật layout khi stream xong). */}
-      <div className="h-[4.75rem] flex-none border-b border-solid border-disable bg-surface" />
-      <div className="flex-1 overflow-hidden bg-theme">
-        <div className={EXAM_GRID_CLASS}>
-          {Array.from({ length: 6 }, (_, i) => (
-            <CardExample key={i} />
-          ))}
-        </div>
-      </div>
-    </div>
   );
 }
 

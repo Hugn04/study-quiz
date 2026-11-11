@@ -1,20 +1,23 @@
 "use client";
 
+import type { IconProp } from "@fortawesome/fontawesome-svg-core";
 import {
   faCircleUser,
   faSquarePlus,
 } from "@fortawesome/free-regular-svg-icons";
 import {
   faBars,
-  faCircleHalfStroke,
+  faChevronDown,
   faCircleInfo,
-  faEllipsisVertical,
   faLock,
+  faMoon,
   faRightFromBracket,
   faSnowflake,
+  faSun,
   faUserPlus,
   faUserTie,
 } from "@fortawesome/free-solid-svg-icons";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -35,7 +38,6 @@ import { useLocalStorage } from "@/hooks/useLocalStorage";
 import { cn } from "@/lib/utils";
 import { getMessageRole } from "@/utils/roleController";
 
-import NavList, { type MenuItem } from "./NavList";
 import Snow from "./Snow";
 
 type HeaderProps = {
@@ -53,6 +55,24 @@ function toggleTheme() {
   }
 }
 
+/** Theo dõi class `dark` trên <html> để đổi icon mặt trời / mặt trăng. */
+function subscribeTheme(callback: () => void) {
+  const observer = new MutationObserver(callback);
+  observer.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ["class"],
+  });
+  return () => observer.disconnect();
+}
+
+function useIsDark() {
+  return useSyncExternalStore(
+    subscribeTheme,
+    () => document.documentElement.classList.contains("dark"),
+    () => false,
+  );
+}
+
 /**
  * Bản cũ gọi auth(false) mỗi lần Header mount (mỗi trang) → đồng bộ user với server.
  * Tách riêng + bọc Suspense vì usePathname() là dữ liệu động (Cache Components).
@@ -67,11 +87,128 @@ function AuthSync() {
   return null;
 }
 
+const NAV_LINKS = [
+  { title: "Trang chủ", to: ROUTES.home },
+  { title: "Đề thi", to: ROUTES.exam },
+  { title: "Đề thi của tôi", to: ROUTES.myExam },
+];
+
+function NavLinks({ pathname }: { pathname?: string }) {
+  return (
+    <nav className="flex items-center gap-1">
+      {NAV_LINKS.map((link) => {
+        const active =
+          pathname !== undefined &&
+          (link.to === ROUTES.home
+            ? pathname === link.to
+            : pathname.startsWith(link.to));
+        return (
+          <Link
+            key={link.to}
+            href={link.to}
+            className={cn(
+              "relative rounded-lg px-3.5 py-2 text-[0.9375rem] font-medium text-text/75 transition-colors hover:bg-theme hover:text-text",
+              active &&
+                "text-primary after:absolute after:inset-x-3.5 after:-bottom-2.5 after:h-0.5 after:rounded-full after:bg-primary hover:bg-transparent hover:text-primary",
+            )}
+          >
+            {link.title}
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}
+
+/** usePathname() là dữ liệu động → bọc Suspense, fallback là nav chưa đánh dấu active. */
+function ActiveNavLinks() {
+  return <NavLinks pathname={usePathname()} />;
+}
+
+function IconToggle({
+  icon,
+  label,
+  active,
+  onClick,
+}: {
+  icon: IconProp;
+  label: string;
+  active?: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={label}
+      title={label}
+      className={cn(
+        "flex-center h-9 w-9 cursor-pointer rounded-full border border-solid border-disable text-text/70 transition-colors hover:border-primary hover:text-primary",
+        active && "border-primary/40 bg-primary/10 text-primary",
+      )}
+    >
+      <FontAwesomeIcon icon={icon} className="text-[0.9375rem]" />
+    </button>
+  );
+}
+
+type AccountMenuItem = {
+  title: string;
+  icon: IconProp;
+  to?: string;
+  onClick?: () => void;
+  danger?: boolean;
+};
+
+function AccountMenuRow({
+  item,
+  onSelect,
+}: {
+  item: AccountMenuItem;
+  onSelect: () => void;
+}) {
+  const className = cn(
+    "flex w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm text-text transition-colors hover:bg-theme xsm:py-3",
+    item.danger && "text-[#e5484d] hover:bg-[#e5484d]/10",
+  );
+  const content = (
+    <>
+      <span
+        className={cn(
+          "flex-center h-7 w-7 flex-none rounded-md bg-theme text-text/70",
+          item.danger && "bg-[#e5484d]/10 text-[#e5484d]",
+        )}
+      >
+        <FontAwesomeIcon icon={item.icon} className="text-[0.8125rem]" />
+      </span>
+      <span className="text-sm">{item.title}</span>
+    </>
+  );
+  const handleClick = () => {
+    onSelect();
+    item.onClick?.();
+  };
+
+  if (item.to) {
+    return (
+      <Link href={item.to} onClick={handleClick} className={className}>
+        {content}
+      </Link>
+    );
+  }
+  return (
+    <button type="button" onClick={handleClick} className={className}>
+      {content}
+    </button>
+  );
+}
+
 const noopSubscribe = () => () => {};
 
 export default function Header({ navBar, onToggleSideBar }: HeaderProps) {
   const [open, setOpen] = useState(false);
   const [snow, setSnow] = useLocalStorage<boolean>("snow", true);
+  const isDark = useIsDark();
   const { user, logout } = useAuth();
   // User nằm ở localStorage → server chưa biết. Chưa hydrate thì để trống khu vực tài khoản
   // thay vì hiện nhầm nút "Đăng nhập" rồi mới đổi.
@@ -81,105 +218,82 @@ export default function Header({ navBar, onToggleSideBar }: HeaderProps) {
     () => false,
   );
 
-  const baseMenus: MenuItem[] = [
+  const accountMenus: AccountMenuItem[] = [
     ...(user?.role === "admin"
-      ? [
-          {
-            title: "Trang quản trị",
-            icon: faUserTie,
-            event: { to: ROUTES.admin },
-          },
-        ]
+      ? [{ title: "Trang quản trị", icon: faUserTie, to: ROUTES.admin }]
       : []),
-    {
-      title: "Chuyển nền",
-      icon: faCircleHalfStroke,
-      event: { onClick: toggleTheme },
-    },
-    {
-      title: "Bật tắt tuyết",
-      icon: faSnowflake,
-      event: { onClick: () => setSnow((data) => !data) },
-    },
     {
       title: "Thông tin tài khoản",
       icon: faCircleInfo,
-      event: { to: ROUTES.profile("this") },
+      to: ROUTES.profile("this"),
     },
-    {
-      title: "Đổi mật khẩu",
-      icon: faLock,
-      event: { to: ROUTES.changePassword },
-    },
-    {
-      title: "Đăng xuất",
-      icon: faRightFromBracket,
-      event: { onClick: logout },
-    },
+    { title: "Đổi mật khẩu", icon: faLock, to: ROUTES.changePassword },
   ];
-  // Đóng menu sau khi chọn.
-  const menus: MenuItem[] = baseMenus.map((item) => ({
-    ...item,
-    event: {
-      ...item.event,
-      onClick: () => {
-        setOpen(false);
-        item.event?.onClick?.();
-      },
-    },
-  }));
+  const closeMenu = () => setOpen(false);
 
   return (
     <header
       data-app-header
-      className="z-100 flex h-[4.375rem] w-full flex-none items-center justify-between border-b border-solid border-disable bg-surface px-5 xsm:px-[0.3125rem]"
+      className="relative z-100 flex h-(--header-h) w-full flex-none items-center justify-between border-b border-solid border-disable bg-surface px-6 xsm:px-3"
     >
       <Suspense fallback={null}>
         <AuthSync />
       </Suspense>
       {snow && <Snow />}
-      <div className="flex h-full min-w-[16.25rem] items-center justify-center p-2.5 xsm:min-w-[14.375rem] xsm:px-[0.3125rem]">
+
+      <div className="flex h-full min-w-0 items-center gap-2 xsm:gap-1">
         <Button
-          className="hidden! xsm:flex! [&_*]:text-[1.875rem]"
+          className="hidden! xsm:flex! [&_*]:text-xl"
           onClick={onToggleSideBar}
-          size="large"
           icon={faBars}
           aria-label="Mở menu"
         />
-        <Image
-          src={IMAGES.logo}
-          alt="Logo"
-          width={112}
-          height={112}
-          className="h-14 w-14"
-          preload
-        />
-        <Link href={ROUTES.home}>
-          <h1 className="pl-[0.3125rem] text-[2rem] font-semibold xsm:text-2xl">
+        <Link
+          href={ROUTES.home}
+          className="flex min-w-0 items-center gap-2 xsm:gap-1.5"
+        >
+          <Image
+            src={IMAGES.logo}
+            alt="Logo"
+            width={96}
+            height={96}
+            className="h-10 w-10 shrink-0 xsm:h-9 xsm:w-9"
+            preload
+          />
+          <h1 className="truncate text-2xl font-bold tracking-tight xsm:text-lg">
             {ENV.APP_NAME}
           </h1>
         </Link>
       </div>
 
-      <div className="flex items-center select-none">
-        {navBar && (
-          <div className="mr-4 flex border-r border-solid border-black/12 pr-4 hover:text-primary xsm:hidden">
-            <Button className="text-primary" variant="white" to={ROUTES.home}>
-              Trang chủ
-            </Button>
-            <Button variant="white" to={ROUTES.exam}>
-              Đề thi
-            </Button>
-            <Button to={ROUTES.myExam} variant="white">
-              Đề thi của tôi
-            </Button>
-          </div>
-        )}
+      {navBar && (
+        <div className="absolute-x-center xsm:hidden">
+          <Suspense fallback={<NavLinks />}>
+            <ActiveNavLinks />
+          </Suspense>
+        </div>
+      )}
+
+      <div className="flex shrink-0 items-center gap-2 select-none xsm:gap-1.5">
+        <IconToggle
+          icon={isDark ? faSun : faMoon}
+          label={isDark ? "Chuyển nền sáng" : "Chuyển nền tối"}
+          onClick={toggleTheme}
+        />
+        <IconToggle
+          icon={faSnowflake}
+          label={snow ? "Tắt tuyết" : "Bật tuyết"}
+          active={snow}
+          onClick={() => setSnow((data) => !data)}
+        />
+
+        <div className="mx-2 h-6 w-px bg-disable xsm:hidden" />
+
         {!mounted ? null : user ? (
           <>
             <Button
               to={ROUTES.createExample}
-              className="xsm:hidden!"
+              className="rounded-full xsm:hidden!"
               leftIcon={faSquarePlus}
               variant="primary"
             >
@@ -188,55 +302,99 @@ export default function Header({ navBar, onToggleSideBar }: HeaderProps) {
 
             <Popover open={open} onOpenChange={setOpen}>
               <PopoverTrigger asChild>
-                <div className="ml-4 flex cursor-pointer text-text">
+                <button
+                  type="button"
+                  aria-label="Menu tài khoản"
+                  className={cn(
+                    "ml-1 flex cursor-pointer items-center gap-2.5 rounded-full border border-solid border-transparent py-1 pr-3 pl-1 text-text transition-colors hover:border-disable hover:bg-theme xsm:pr-1",
+                    open && "border-disable bg-theme",
+                  )}
+                >
                   <Avatar
                     url={user.avatar}
                     frameUrl={user.role === "admin" ? IMAGES.frame : ""}
-                    size={40}
+                    size={36}
                   />
-                  <div className="flex flex-col pl-4 xsm:hidden">
-                    <h3 className="max-w-[11.25rem] truncate font-semibold">
+                  <div className="flex flex-col items-start xsm:hidden">
+                    <span className="max-w-[10rem] truncate text-sm leading-tight font-semibold">
                       {user.name}
-                    </h3>
-                    <h3 className="text-sm leading-normal font-normal">
+                    </span>
+                    <span className="text-xs leading-tight text-text/60">
                       {getMessageRole(user.role)}
-                    </h3>
+                    </span>
                   </div>
-                  <Button
-                    className="ml-[0.3125rem] flex h-10 w-10 justify-center rounded-full text-center"
-                    leftIcon={faEllipsisVertical}
-                    aria-label="Menu tài khoản"
+                  <FontAwesomeIcon
+                    icon={faChevronDown}
+                    className={cn(
+                      "text-[0.625rem] text-text/60 transition-transform xsm:hidden",
+                      open && "rotate-180",
+                    )}
                   />
-                </div>
+                </button>
               </PopoverTrigger>
               <PopoverContent
                 align="end"
-                sideOffset={2}
-                className="w-[14.375rem] rounded bg-surface py-2 text-text shadow-app"
+                sideOffset={8}
+                collisionPadding={12}
+                className="w-[16.25rem] rounded-xl border border-solid border-disable bg-surface p-1.5 text-text shadow-app xsm:w-[15rem]"
               >
-                <NavList menus={menus} />
+                <div className="flex items-center gap-3 rounded-lg bg-theme p-3">
+                  <Avatar
+                    url={user.avatar}
+                    frameUrl={user.role === "admin" ? IMAGES.frame : ""}
+                    size={44}
+                  />
+                  <div className="flex min-w-0 flex-col">
+                    <span className="truncate text-sm font-semibold">
+                      {user.name}
+                    </span>
+                    <span className="truncate text-xs text-text/60">
+                      {user.email}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="mt-1.5 flex flex-col">
+                  {accountMenus.map((item) => (
+                    <AccountMenuRow
+                      key={item.title}
+                      item={item}
+                      onSelect={closeMenu}
+                    />
+                  ))}
+                </div>
+
+                <div className="my-1.5 h-px bg-disable" />
+
+                <AccountMenuRow
+                  item={{
+                    title: "Đăng xuất",
+                    icon: faRightFromBracket,
+                    onClick: logout,
+                    danger: true,
+                  }}
+                  onSelect={closeMenu}
+                />
               </PopoverContent>
             </Popover>
           </>
         ) : (
           <>
             <Button
-              className="xsm:hidden!"
+              className="rounded-full xsm:hidden!"
               to={ROUTES.register}
               leftIcon={faUserPlus}
-              variant="primary"
+              variant="outline"
             >
               Đăng ký
             </Button>
             <Button
-              className={cn(
-                "xsm:mx-1 xsm:px-2 xsm:py-1 xsm:[&_div]:hidden xsm:[&_span]:m-0",
-              )}
+              className="rounded-full xsm:px-3 xsm:[&_.btn-icon]:hidden xsm:[&_.btn-title]:text-sm [.app-btn+&]:ml-0"
               to={ROUTES.login}
               leftIcon={faCircleUser}
               variant="primary"
             >
-              Đăng Nhập
+              Đăng nhập
             </Button>
           </>
         )}

@@ -112,9 +112,9 @@ export default function CreateExample() {
     await request.post("examples", {
       name: values.name,
       credits: values.credits,
-      count_question: values.count_question,
       sector: values.sector,
-      question: JSON.stringify(values.parts),
+      // Gửi object (server lưu thành các bảng phần / câu hỏi / đáp án, tự đếm số câu).
+      question: values.parts,
       ...(values.image && { image: values.image }),
     });
   };

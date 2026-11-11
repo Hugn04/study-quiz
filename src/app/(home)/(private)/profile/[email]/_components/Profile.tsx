@@ -1,6 +1,16 @@
 "use client";
 
-import { faPen } from "@fortawesome/free-solid-svg-icons";
+import { faFolderOpen } from "@fortawesome/free-regular-svg-icons";
+import {
+  faCamera,
+  faCirclePlay,
+  faEnvelope,
+  faFileLines,
+  faHeart,
+  faPen,
+  faPlus,
+} from "@fortawesome/free-solid-svg-icons";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import Image from "next/image";
 import { notFound, useParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -8,19 +18,20 @@ import { useEffect, useRef, useState } from "react";
 import Avatar from "@/components/Avatar";
 import Button from "@/components/Button";
 import CardExample, { EXAM_GRID_CLASS } from "@/components/CardExample";
-import DropImage, { type DropImageRef } from "@/components/DropImage";
 import IMAGES from "@/configs/images";
+import ROUTES from "@/configs/routes";
 import request from "@/fetches/request";
 import { useAuth } from "@/hooks/useAuth";
-import { useGlobalContext } from "@/hooks/useGlobalContext";
 import { cn } from "@/lib/utils";
 import type { UserProfile } from "@/types/auth";
 import type { Example } from "@/types/exam";
 import profilePath from "@/utils/profilePath";
+import { getMessageRole } from "@/utils/roleController";
 
-const popupClass = "flex flex-col items-center justify-center";
-const bannerSizeClass =
-  "h-[10.9375rem] w-[31.25rem] xsm:h-[9.375rem] xsm:max-w-[18.75rem]";
+import ProfileEditDialog, {
+  BANNER_ASPECT,
+  type EditMode,
+} from "./ProfileEditDialog";
 
 export default function Profile({
   initialProfile = null,
@@ -28,7 +39,7 @@ export default function Profile({
   /** Profile đã fetch ở server (SSR). `null` → client tự fetch. */
   initialProfile?: UserProfile | null;
 }) {
-  const { user } = useAuth();
+  const { user, auth } = useAuth();
   const params = useParams<{ email: string }>();
   // Segment có thể tới dạng URL-encoded (`%40name!12`).
   const email = decodeURIComponent(params.email ?? "");
@@ -38,9 +49,7 @@ export default function Profile({
   // Profile đã có dữ liệu (từ server) → không fetch lại lần đầu.
   const loadedEmail = useRef<string | null>(initialProfile ? email : null);
   const [isError, setIsError] = useState(false);
-  const { popupWarning, toastPromise } = useGlobalContext();
-  const refAvatar = useRef<DropImageRef>(null);
-  const nameRef = useRef<HTMLInputElement>(null);
+  const [editMode, setEditMode] = useState<EditMode | null>(null);
 
   // `@this` hoặc `@<slug của tôi>` → trang của chính mình.
   const profileSlug = email.replace(/^@/, "");
@@ -66,159 +75,191 @@ export default function Profile({
     return <div />;
   }
 
-  const editBanner = () => {
-    popupWarning({
-      message: (
-        <div className={`${popupClass} ${bannerSizeClass}`}>
-          <h1>Chỉnh sửa ảnh banner</h1>
-          <DropImage
-            className={bannerSizeClass}
-            url={userInfo.banner}
-            ref={refAvatar}
-          />
-        </div>
-      ),
-      accecpt: async () => {
-        const toastDelete = toastPromise("Đang tải ảnh lên");
-        try {
-          const data = await refAvatar.current?.uploadImage();
-          if (data) {
-            await request.patch("users/me", { banner: data.url });
-            toastDelete.success("Tải ảnh thành công !");
-          } else {
-            toastDelete.error("Tải ảnh thất bại !");
-          }
-        } catch (error) {
-          console.log(error);
-          toastDelete.error("Tải ảnh thất bại !");
-        }
-      },
-    });
+  const editBanner = () => setEditMode("banner");
+  const editAvatar = () => setEditMode("avatar");
+  const editName = () => setEditMode("name");
+  const handleSaved = (patch: Partial<UserProfile>) => {
+    setUserInfo((prev) => (prev ? { ...prev, ...patch } : prev));
+    // Header đọc user từ AuthProvider → đồng bộ lại để avatar / tên đổi theo.
+    auth(false);
   };
 
-  const editAvatar = () => {
-    popupWarning({
-      message: (
-        <div className={popupClass}>
-          <h1>Chỉnh sửa avatar</h1>
-          <DropImage
-            className="h-[18.75rem] w-[18.75rem]"
-            url={userInfo.avatar}
-            ref={refAvatar}
-          />
-        </div>
-      ),
-      accecpt: async () => {
-        const toastUpdate = toastPromise("Đang tải ảnh lên");
-        try {
-          const data = await refAvatar.current?.uploadImage();
-          if (data) {
-            await request.patch("users/me", { avatar: data.url });
-            setUserInfo((prev) =>
-              prev ? { ...prev, avatar: data.url } : prev,
-            );
-            toastUpdate.success("Tải ảnh thành công !");
-          } else {
-            toastUpdate.error("Tải ảnh thất bại !");
-          }
-        } catch (error) {
-          console.log(error);
-          toastUpdate.error("Tải ảnh thất bại !");
-        }
-      },
-    });
-  };
-
-  const editName = () => {
-    popupWarning({
-      message: (
-        <div className={popupClass}>
-          <h1>Chỉnh sửa tên</h1>
-          <input
-            ref={nameRef}
-            className="mb-2 h-11 w-[15.625rem] rounded-lg border border-solid border-disable bg-surface px-3 text-sm text-text outline-none transition-[border-color,box-shadow] duration-200 placeholder:text-sm placeholder:text-text/40 hover:border-text/30 focus:border-primary focus:ring-3 focus:ring-primary/15"
-            placeholder="Vui lòng nhập tên mới"
-          />
-        </div>
-      ),
-      accecpt: async () => {
-        const toastDelete = toastPromise("Đang chỉnh sửa...");
-        const name = nameRef.current?.value;
-        try {
-          await request.patch("users/me", { name });
-          setUserInfo((prev) => (prev ? { ...prev, name: name || "" } : prev));
-          toastDelete.success("Chỉnh sửa thành công !");
-        } catch (error) {
-          console.log(error);
-          toastDelete.error("Chỉnh sửa thất bại !");
-        }
-      },
-    });
-  };
+  const stats = [
+    { label: "Đề thi", value: userInfo.examples.length, icon: faFileLines },
+    {
+      label: "Lượt thi",
+      value: userInfo.examples.reduce((sum, e) => sum + e.count_test, 0),
+      icon: faCirclePlay,
+    },
+    {
+      label: "Lượt thích",
+      value: userInfo.examples.reduce((sum, e) => sum + e.count_like, 0),
+      icon: faHeart,
+    },
+  ];
 
   return (
-    <div className="flex flex-col items-center justify-center">
-      <div className="relative mb-20 h-[16.875rem] w-[68.125rem] xsm:mb-[3.125rem] xsm:w-full">
-        <Image
-          className="h-full w-full object-cover xsm:h-[14.375rem]"
-          src={userInfo.banner || IMAGES.defaultBanner}
-          alt=""
-          width={2180}
-          height={540}
-          loading="eager"
-          unoptimized={!!userInfo.banner}
-        />
-        {isMyInfo && (
-          <Button
-            onClick={editBanner}
-            className="absolute right-[0.3125rem] bottom-[0.625rem] xsm:right-0 xsm:bottom-14 xsm:[zoom:0.8]"
-            icon={faPen}
-            variant="primary"
+    <div className="mx-auto w-full max-w-[68rem] px-6 py-6 xsm:px-3 xsm:py-3">
+      <section className="overflow-hidden rounded-2xl border border-solid border-disable bg-surface text-text shadow-app">
+        <div className="relative w-full" style={{ aspectRatio: BANNER_ASPECT }}>
+          <Image
+            className="h-full w-full object-cover"
+            src={userInfo.banner || IMAGES.defaultBanner}
+            alt=""
+            width={2400}
+            height={800}
+            loading="eager"
+            unoptimized={!!userInfo.banner}
           />
-        )}
-        <div className="pointer-events-none absolute bottom-0 flex w-full translate-y-1/2 items-end gap-4 px-8 xsm:-bottom-[3.75rem] xsm:left-1/2 xsm:-translate-x-1/2 xsm:translate-y-0 xsm:flex-col xsm:items-center xsm:gap-0 xsm:[zoom:0.8]">
-          <div className="pointer-events-auto relative flex items-center justify-center">
+          <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-black/30 to-transparent" />
+          {isMyInfo && (
+            <button
+              type="button"
+              onClick={editBanner}
+              className="absolute top-3 right-3 flex cursor-pointer items-center gap-2 rounded-full bg-black/45 px-3.5 py-2 text-white backdrop-blur-sm transition-colors hover:bg-black/60"
+            >
+              <FontAwesomeIcon icon={faCamera} className="text-xs" />
+              <span className="text-xs font-semibold">Đổi ảnh bìa</span>
+            </button>
+          )}
+        </div>
+
+        <div className="flex items-end gap-5 px-8 pb-6 xsm:flex-col xsm:items-center xsm:gap-3 xsm:px-4 xsm:pb-4">
+          <div className="relative -mt-16 flex-none rounded-full bg-surface p-1 xsm:-mt-12">
             <Avatar
               url={userInfo.avatar}
               frameUrl={userInfo.role === "admin" ? IMAGES.frame : ""}
-              size={154}
+              size={128}
+              className="xsm:h-24! xsm:w-24!"
             />
+            {isMyInfo && (
+              <button
+                type="button"
+                onClick={editAvatar}
+                aria-label="Đổi avatar"
+                className="flex-center absolute right-1 bottom-1 z-10 h-9 w-9 cursor-pointer rounded-full border-2 border-solid border-surface bg-primary text-white transition-[filter] hover:brightness-95 xsm:h-9 xsm:w-9"
+              >
+                <FontAwesomeIcon icon={faCamera} className="text-xs" />
+              </button>
+            )}
+          </div>
+
+          <div className="flex min-w-0 flex-1 flex-col gap-1.5 pb-1 xsm:items-center xsm:text-center">
+            <div className="flex max-w-full min-w-0 items-center gap-2">
+              <h1 className="min-w-0 truncate text-[1.75rem] font-bold leading-tight xsm:text-xl">
+                {userInfo.name}
+              </h1>
+              {isMyInfo && (
+                <button
+                  type="button"
+                  onClick={editName}
+                  aria-label="Đổi tên"
+                  className="flex-center h-8 w-8 flex-none cursor-pointer rounded-full text-text/50 transition-colors hover:bg-theme hover:text-primary xsm:h-10 xsm:w-10"
+                >
+                  <FontAwesomeIcon icon={faPen} className="text-xs" />
+                </button>
+              )}
+            </div>
+            <div className="flex max-w-full flex-wrap items-center gap-2 xsm:justify-center">
+              <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-semibold text-primary">
+                {getMessageRole(userInfo.role)}
+              </span>
+              {isMyInfo && (
+                <span className="flex min-w-0 items-center gap-1.5 text-sm text-text/60">
+                  <FontAwesomeIcon icon={faEnvelope} className="text-xs" />
+                  <span className="min-w-0 text-sm break-all">
+                    {userInfo.email}
+                  </span>
+                </span>
+              )}
+            </div>
+          </div>
+
+          <div className="grid flex-none grid-cols-3 gap-2 xsm:w-full">
+            {stats.map((stat) => (
+              <div
+                key={stat.label}
+                className="flex min-w-[6.5rem] flex-col items-center rounded-xl bg-theme px-4 py-3 xsm:min-w-0 xsm:px-2"
+              >
+                <span className="flex items-center gap-1.5 text-lg font-bold">
+                  <FontAwesomeIcon
+                    icon={stat.icon}
+                    className="text-xs text-primary"
+                  />
+                  <span className="text-lg font-bold">
+                    {stat.value.toLocaleString("vi-VN")}
+                  </span>
+                </span>
+                <span className="text-xs text-text/60 xsm:text-sm">
+                  {stat.label}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="mt-6 rounded-2xl border border-solid border-disable bg-surface p-5 text-text shadow-app xsm:mt-3 xsm:p-3">
+        <div className="flex items-center gap-2">
+          <h2 className="min-w-0 text-lg font-bold wrap-break-word">
+            {isMyInfo ? "Đề thi của tôi" : `Đề thi của ${userInfo.name}`}
+          </h2>
+          <span className="rounded-full bg-theme px-2 py-0.5 text-xs font-semibold text-text/70">
+            {userInfo.examples.length}
+          </span>
+        </div>
+
+        {userInfo.examples.length > 0 ? (
+          <div className={cn(EXAM_GRID_CLASS, "px-0 pt-4 pb-0 xsm:px-0")}>
+            {userInfo.examples.map((example, index) => (
+              <CardExample
+                key={example.id}
+                index={index}
+                // API trả kèm `user` cho từng đề (type UserProfile khai thiếu).
+                example={example as Example}
+              />
+            ))}
+          </div>
+        ) : (
+          <div className="flex flex-col items-center py-12 text-center">
+            <span className="flex-center mb-4 h-14 w-14 rounded-2xl bg-primary/10 text-primary">
+              <FontAwesomeIcon icon={faFolderOpen} className="text-xl" />
+            </span>
+            <h3 className="text-base font-semibold">Chưa có đề thi nào</h3>
+            <p className="mt-1 text-sm text-text/60">
+              {isMyInfo
+                ? "Tạo đề đầu tiên để ôn tập và chia sẻ cho bạn bè."
+                : `${userInfo.name} chưa đăng đề thi nào.`}
+              {/* Mobile không hỗ trợ tạo đề → nhắc dùng máy tính thay cho nút. */}
+              {isMyInfo && (
+                <span className="hidden text-sm xsm:inline">
+                  {" "}
+                  Hãy mở trên máy tính để tạo đề.
+                </span>
+              )}
+            </p>
             {isMyInfo && (
               <Button
-                onClick={editAvatar}
-                className="pointer-events-auto absolute right-0 bottom-0 z-10"
-                icon={faPen}
+                to={ROUTES.createExample}
                 variant="primary"
-              />
+                leftIcon={faPlus}
+                className="mt-5 rounded-full xsm:hidden"
+              >
+                Tạo đề thi
+              </Button>
             )}
           </div>
-          <div className="pointer-events-auto relative my-4 flex gap-2 text-center font-bold text-text xsm:my-2">
-            <span className="text-[1.75rem]">{userInfo.name}</span>
-            {isMyInfo && (
-              <Button onClick={editName} icon={faPen} variant="primary" />
-            )}
-          </div>
-        </div>
-      </div>
+        )}
+      </section>
 
-      <div className="mb-[1.875rem] h-auto rounded-[1rem] bg-surface p-4 text-text shadow-[0_0.625rem_0.625rem_0.25rem_rgba(0,0,0,0.04)] xsm:m-2">
-        <h2>Đề thi của {userInfo.name}</h2>
-        <div
-          className={cn(
-            EXAM_GRID_CLASS,
-            "px-0 pt-4 pb-0 xsm:px-0 xsm:pt-4 xsm:pb-0",
-          )}
-        >
-          {userInfo.examples.map((example, index) => (
-            <CardExample
-              key={example.id}
-              index={index}
-              // API trả kèm `user` cho từng đề (type UserProfile khai thiếu).
-              example={example as Example}
-            />
-          ))}
-        </div>
-      </div>
+      {isMyInfo && (
+        <ProfileEditDialog
+          mode={editMode}
+          profile={userInfo}
+          onClose={() => setEditMode(null)}
+          onSaved={handleSaved}
+        />
+      )}
     </div>
   );
 }

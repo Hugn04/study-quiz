@@ -34,7 +34,7 @@ export function getSectors() {
 export const getExamPreview = cache(async (subject: string) => {
   const [scoreRes, contest] = await Promise.all([
     serverGet<{ scores: Score[]; user_score: MyScore | null }>(
-      `examples/${subject}/scores`,
+      `examples/${subject}/leaderboard`,
     ),
     serverGet<Contest>(`examples/${subject}`),
   ]);

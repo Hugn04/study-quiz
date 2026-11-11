@@ -2,7 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 
-const QUERY = "(max-width: 639px)"; // = variant `xsm` trong globals.css
+const QUERY = "(max-width: 639.98px)"; // = variant `xsm` trong globals.css
 
 function subscribe(cb: () => void) {
   const mql = window.matchMedia(QUERY);

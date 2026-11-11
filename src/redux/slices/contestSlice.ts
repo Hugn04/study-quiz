@@ -1,25 +1,40 @@
 // redux/contestSlice.ts
 import { createSlice } from "@reduxjs/toolkit";
 import type { PayloadAction } from "@reduxjs/toolkit";
-import type { PartQuestion, Question } from "@/types/exam";
+import type { PartQuestion, Question, QuestionResponse } from "@/types/exam";
+import {
+  gradeQuestion,
+  questionPoints,
+  totalPoints,
+} from "@/utils/questionTypes";
 
 interface ContestState {
   partQuestions: PartQuestion[];
   currentPart: number;
   currentQuestion: number;
   numQuestion: number;
+  /** Tổng điểm của đề đang làm (theo `points` từng câu). */
+  totalPoints: number;
   timeSkipQuestion: number;
-  result: { correct: number; wrong: number };
+  /** correct / wrong: số câu; earned: điểm đạt được (cộng `points` câu đúng). */
+  result: { correct: number; wrong: number; earned: number };
 }
 
 const initState: ContestState = {
   partQuestions: [],
   currentPart: 0,
   numQuestion: 0,
+  totalPoints: 0,
   currentQuestion: 0,
   timeSkipQuestion: 1,
-  result: { correct: 0, wrong: 0 },
+  result: { correct: 0, wrong: 0, earned: 0 },
 };
+
+/** Điểm bài thang 10 (làm tròn 1 chữ số). */
+export const scoreOf = (state: Pick<ContestState, "result" | "totalPoints">) =>
+  state.totalPoints > 0
+    ? Math.round((10 * state.result.earned * 10) / state.totalPoints) / 10
+    : 0;
 
 const contestSlice = createSlice({
   name: "contest",
@@ -31,10 +46,10 @@ const contestSlice = createSlice({
         return total + item.questions.length;
       }, 0);
       state.numQuestion = num;
+      state.totalPoints = totalPoints(action.payload);
       state.currentPart = 0;
       state.currentQuestion = 0;
-      state.result.correct = 0;
-      state.result.wrong = 0;
+      state.result = { correct: 0, wrong: 0, earned: 0 };
     },
     setEditPartQuestions: (state, action: PayloadAction<PartQuestion[]>) => {
       const objExample = action.payload;
@@ -54,12 +69,21 @@ const contestSlice = createSlice({
       }, 0);
       state.numQuestion = num;
     },
-    chooseAnswer: (state, action: PayloadAction<number>) => {
+    /**
+     * Nộp câu trả lời cho câu hiện tại (mọi dạng, xem `QuestionResponse`).
+     * Mỗi câu chỉ nộp 1 lần; chấm ngay bằng `gradeQuestion`.
+     */
+    answerQuestion: (state, action: PayloadAction<QuestionResponse>) => {
       const question =
-        state.partQuestions[state.currentPart].questions[state.currentQuestion];
-      question.choose = action.payload;
-      if (question.answers[action.payload].is_correct) {
+        state.partQuestions[state.currentPart]?.questions[
+          state.currentQuestion
+        ];
+      if (!question || question.correct !== undefined) return;
+      question.response = action.payload;
+      question.correct = gradeQuestion(question, action.payload);
+      if (question.correct) {
         state.result.correct += 1;
+        state.result.earned += questionPoints(question);
       } else {
         state.result.wrong += 1;
       }
@@ -123,7 +147,7 @@ const contestSlice = createSlice({
 
 export const {
   setPartQuestions,
-  chooseAnswer,
+  answerQuestion,
   changeQuestion,
   changePart,
   setEditPartQuestions,

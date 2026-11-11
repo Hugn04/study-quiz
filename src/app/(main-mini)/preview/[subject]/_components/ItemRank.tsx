@@ -13,6 +13,7 @@ type ItemRankProps = {
   userInfo: User;
   /** Dòng của chính mình → tô nổi. */
   isMe?: boolean;
+  className?: string;
   children: ReactNode;
 };
 
@@ -27,6 +28,7 @@ export default function ItemRank({
   point = 0,
   userInfo,
   isMe = false,
+  className,
   children,
 }: ItemRankProps) {
   return (
@@ -34,6 +36,7 @@ export default function ItemRank({
       className={cn(
         "flex items-center gap-3 rounded-lg px-2 py-2 transition-colors hover:bg-theme",
         isMe && "bg-primary/8 hover:bg-primary/10",
+        className,
       )}
     >
       <span

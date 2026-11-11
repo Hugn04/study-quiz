@@ -3,7 +3,6 @@
 import {
   useEffect,
   useImperativeHandle,
-  useRef,
   useState,
   type ReactNode,
   type Ref,
@@ -35,6 +34,11 @@ const getTimeBySec = (seconds: number) => ({
   seconds: seconds % 60,
 });
 
+/**
+ * Đồng hồ đếm lên / đếm ngược. Interval do effect quản lý theo `running`
+ * (không giữ id interval ngoài React) → an toàn với StrictMode (mount → unmount →
+ * mount lại) và không bị chạy 2 interval chồng nhau.
+ */
 export default function Time({
   notAlwayRunning = false,
   finishFn = () => {},
@@ -45,29 +49,20 @@ export default function Time({
   ref,
 }: TimeProps) {
   const [seconds, setSeconds] = useState<number>(time);
-  const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const [running, setRunning] = useState(!notAlwayRunning);
 
-  const stop = () => {
-    if (intervalRef.current) clearInterval(intervalRef.current);
-    intervalRef.current = null;
-  };
-
-  const handleStart = () => {
-    stop();
-    intervalRef.current = setInterval(() => {
+  useEffect(() => {
+    if (!running) return;
+    const id = setInterval(() => {
       setSeconds((prev) => prev + (countDown ? -1 : 1));
     }, 1000);
-  };
+    return () => clearInterval(id);
+  }, [running, countDown]);
 
   useEffect(() => {
-    if (!notAlwayRunning) handleStart();
-    return stop;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  useEffect(() => {
-    if (seconds <= 0 && countDown) {
-      stop();
+    if (running && countDown && seconds <= 0) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- dừng khi hết giờ
+      setRunning(false);
       finishFn();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -76,12 +71,14 @@ export default function Time({
   useImperativeHandle(ref, () => ({
     restart() {
       setSeconds(time);
-      handleStart();
+      setRunning(true);
     },
-    stop,
+    stop() {
+      setRunning(false);
+    },
     start(times: number) {
       setSeconds(times);
-      handleStart();
+      setRunning(true);
     },
     getTime() {
       const t = getTimeBySec(countDown ? time - seconds : seconds);

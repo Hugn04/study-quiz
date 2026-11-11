@@ -27,7 +27,7 @@ Ví dụ: `16px` → `p-4`, `20px` → `p-5`, `70px` → `h-[4.375rem]`, `font-s
 
 ## 2. Breakpoint
 
-`@media (max-width: 600px)` cũ → variant **`xsm:`** (max-width 639px).
+`@media (max-width: 600px)` cũ → variant **`xsm:`** (max-width 639.98px).
 Không có `md:`. Có `sm:` (≥640), `lg:` (≥1025), `xlg:` (≤1024), `tablet:` (640–1024).
 
 ## 3. Màu / theme
@@ -137,3 +137,26 @@ Backend dùng `php-open-source-saver/jwt-auth` (guard `api`), thay cho Sanctum.
 - Access token hết hạn sau `JWT_TTL` (60 phút). `src/fetches/request.ts` gặp 401 thì tự gọi `POST auth/refresh` (gộp các request đồng thời) rồi gửi lại request.
 - Đăng xuất / refresh đưa token cũ vào blacklist (cache). Đổi hoặc đặt lại mật khẩu tăng `users.token_version` → mọi JWT cũ (claim `ver`) trên mọi thiết bị bị từ chối.
 - SSR (`serverGet`) gặp token hết hạn sẽ nhận 401 → client tự refresh và fetch lại.
+
+## 9. Dạng câu hỏi
+
+Backend: `app/QuestionTypes/*` (mỗi dạng 1 class: `validate()`, `normalize()`, đăng ký ở `QuestionTypes::all()`). Frontend: `src/utils/questionTypes.ts` (đọc/ghi văn bản, kiểm tra lỗi, chấm điểm, xáo trộn).
+
+| `type`                     | Lưu trong `answers`                        | Thẻ văn bản                      |
+| -------------------------- | ------------------------------------------ | -------------------------------- |
+| `single_choice` (mặc định) | lựa chọn, `is_correct`                     | (không cần)                      |
+| `multiple_choice`          | lựa chọn, nhiều `is_correct`               | `[multiple]`                     |
+| `true_false`               | 2 lựa chọn Đúng / Sai                      | `[true-false]`                   |
+| `fill_blank`               | mỗi `option` là 1 đáp án chấp nhận         | `[fill]` (+ `case-sensitive`)    |
+| `ordering`                 | các mục theo thứ tự đúng                   | `[ordering]`                     |
+| `matching`                 | `option` = vế trái, `meta.match` = vế phải | `[matching]`, dòng `trái = phải` |
+
+Mỗi câu có thêm `points` (thẻ `[2 points]`, mặc định 1), `explanation` (dòng `Giải thích: ...`). Điểm bài = 10 × điểm đạt / tổng điểm. Ví dụ đầy đủ: `EXAM_TEXT_TEMPLATE` trong `src/utils/convertTextToExample.ts`.
+
+Thêm dạng mới: class ở backend + nhánh trong `questionTypes.ts` (parse, `questionIssue`, `gradeQuestion`) + component trả lời ở `exam/[subject]/_components/answers/` + form ở `exam-editor/QuestionEditor.tsx`.
+
+## 10. Thích / yêu thích và lượt thi
+
+- `likes`, `favorites`: khóa chính `(user_id, example_id)` + `created_at`; có dòng = đang thích / yêu thích. API vẫn trả `user_action: { like, favorited }` (tính bằng `withExists` trong scope `withAll`). `examples.count_like` chỉ đổi khi thật sự thêm / xóa dòng.
+- `attempts`: mỗi lần nộp bài 1 dòng (`score` thang 10, `earned_points`, `total_points`, số câu đúng / sai / bỏ trống, `duration_seconds`, `answers`). `POST /examples/{slug}/attempts` (server kiểm tra 0–10, từ chối khi chưa trả lời câu nào); `GET /examples/{slug}/leaderboard` = điểm cao nhất mỗi người + của tôi + 5 lượt gần nhất.
+- Client (`exam/[subject]/_components/Contest.tsx`): gửi khi làm xong; rời trang mà đã trả lời ≥ 1 câu thì gửi bằng `sendBeacon`; vòng "Làm lại câu sai" không tính lượt; "Làm lại bài thi" = lượt mới.

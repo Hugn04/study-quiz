@@ -26,6 +26,7 @@ import { useAppDispatch, useAppSelector } from "@/redux/hooks";
 import {
   changePart,
   changeQuestion,
+  scoreOf,
   setPartQuestions,
   setTimeSkipQuestion,
 } from "@/redux/slices/contestSlice";
@@ -52,7 +53,20 @@ const delayOptions = [
 ];
 
 const box =
-  "my-4 mr-4 ml-0 h-auto rounded-2xl bg-surface p-4 text-text shadow-[rgba(0,0,0,0.04)_0_0.625rem_0.625rem_0.25rem] xsm:mr-0 xsm:w-screen";
+  "my-4 mr-4 ml-0 h-auto rounded-2xl bg-surface p-4 text-text shadow-[rgba(0,0,0,0.04)_0_0.625rem_0.625rem_0.25rem] xsm:mr-0 xsm:w-full";
+
+/** Cuộn phần tử vào giữa khung cuộn chứa nó (không kéo cả trang theo). */
+const scrollToCenter = (el?: HTMLElement | null) => {
+  const container = el?.parentElement;
+  if (!el || !container) return;
+  const item = el.getBoundingClientRect();
+  const view = container.getBoundingClientRect();
+  container.scrollBy({
+    left: item.left - view.left - (view.width - item.width) / 2,
+    top: item.top - view.top - (view.height - item.height) / 2,
+    behavior: "smooth",
+  });
+};
 
 export default function Contest() {
   const state = useNavState<ContestNavState>();
@@ -68,6 +82,12 @@ export default function Contest() {
   const currentQuestion = useAppSelector((s) => s.contest.currentQuestion);
   const delayNext = useAppSelector((s) => s.contest.timeSkipQuestion);
   const numQuestion = useAppSelector((s) => s.contest.numQuestion);
+  const totalPoints = useAppSelector((s) => s.contest.totalPoints);
+  const score = scoreOf({ result, totalPoints });
+  /** Có câu sai → "Làm lại câu sai" mới có ý nghĩa (getRetryParts không rỗng). */
+  const hasWrong = partQuestions.some((part) =>
+    part.questions.some((q) => q.correct === false),
+  );
   const [example, setExample] = useState<Example>();
   const searchParams = useSearchParams();
   const { subject } = useParams<{ subject: string }>();
@@ -78,8 +98,103 @@ export default function Contest() {
   const [isLike, setIsLike] = useState(false);
   const [isHeart, setIsHeart] = useState(false);
 
+  /*
+   * Lượt thi (attempt): gửi lên server khi làm xong, hoặc khi rời trang mà đã trả lời
+   * ≥ 1 câu. Mở đề rồi thoát ngay → không ghi gì. Vòng "Làm lại câu sai" chỉ để ôn,
+   * không tính lượt (điểm chỉ trên các câu làm lại).
+   */
+  const attempt = useRef({ submitted: false, retryRound: false, startedAt: 0 });
+  /** Trạng thái mới nhất cho handler rời trang (closure của effect không thấy state mới). */
+  const latest = useRef({
+    slug: "",
+    partQuestions,
+    result,
+    totalPoints,
+    numQuestion,
+  });
+  useEffect(() => {
+    latest.current = {
+      slug: example?.slug ?? "",
+      partQuestions,
+      result,
+      totalPoints,
+      numQuestion,
+    };
+  });
+
+  const newAttempt = () => {
+    attempt.current = {
+      submitted: false,
+      retryRound: false,
+      startedAt: Date.now(),
+    };
+  };
+
+  /** Đang làm dở lượt tính điểm (đã trả lời ≥ 1 câu, chưa gửi). */
+  const attemptInProgress = () => {
+    const { result: r } = latest.current;
+    return (
+      !attempt.current.submitted &&
+      !attempt.current.retryRound &&
+      r.correct + r.wrong > 0
+    );
+  };
+
+  /** Gửi lượt thi hiện tại (1 lần / lượt). `beacon` = đang rời trang. */
+  const submitAttempt = (beacon = false) => {
+    const {
+      slug,
+      partQuestions: parts,
+      result: r,
+      totalPoints: total,
+      numQuestion: num,
+    } = latest.current;
+    if (!slug || !attemptInProgress()) return;
+    attempt.current.submitted = true;
+
+    const payload = {
+      score: scoreOf({ result: r, totalPoints: total }),
+      earned_points: r.earned,
+      total_points: total,
+      correct_count: r.correct,
+      wrong_count: r.wrong,
+      unanswered_count: Math.max(0, num - r.correct - r.wrong),
+      duration_seconds: attempt.current.startedAt
+        ? Math.round((Date.now() - attempt.current.startedAt) / 1000)
+        : null,
+      answers: parts.flatMap((part) =>
+        part.questions
+          .filter((q) => q.correct !== undefined)
+          .map((q) => ({
+            question_id: q.id ?? null,
+            response: q.response,
+            correct: q.correct,
+          })),
+      ),
+    };
+    const path = `examples/${slug}/attempts`;
+    if (beacon) {
+      // text/plain → không cần preflight CORS; sendBeacon gửi kèm cookie đăng nhập.
+      navigator.sendBeacon(
+        `${ENV.API_URL}${path}`,
+        new Blob([JSON.stringify(payload)], { type: "text/plain" }),
+      );
+    } else {
+      request.post(path, payload).catch((error) => {
+        console.log(error);
+        attempt.current.submitted = false; // lỗi mạng → thử lại khi rời trang
+      });
+    }
+  };
+
+  /** Làm lại câu sai (+ câu chưa làm). Trả về false khi không còn câu nào để làm lại. */
   const retryExampleFalse = () => {
-    dispatch(setPartQuestions(getExampleRetry(partQuestions)));
+    const retry = getExampleRetry(partQuestions);
+    if (retry.length === 0) return false;
+    submitAttempt(); // phòng khi lượt chính chưa gửi
+    attempt.current.retryRound = true;
+    dispatch(setPartQuestions(retry));
+    return true;
   };
 
   const fetchExample = () => request.get<ContestData>(`examples/${subject}`);
@@ -87,10 +202,11 @@ export default function Contest() {
   const applyExample = (data: ContestData) => {
     const newExample = extractExample(data);
     setExample(newExample);
+    // Luôn chuẩn bị đề (kể cả khi tắt xáo trộn): sắp xếp / ghép cặp cần `order`.
     dispatch(
       setPartQuestions(
         shuffleExample(
-          [...data.question],
+          [...(data.question ?? [])],
           !!isQuestionShuffle,
           !!isAnswerShuffle,
         ),
@@ -119,6 +235,7 @@ export default function Contest() {
       }
       timeRef.current.start(time);
     }
+    if (!isLoading) newAttempt();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- giữ đúng logic cũ: chỉ chạy khi isLoading đổi
   }, [isLoading]);
 
@@ -133,71 +250,47 @@ export default function Contest() {
     // Bản cũ: mở PopupTimeout khi hết giờ mà chưa làm xong (đang tắt).
   };
 
+  /** "Làm lại bài thi": lượt mới (lượt trước đã gửi khi làm xong). */
   const handleRetry = () => {
+    submitAttempt();
+    newAttempt();
     handleGetExample();
     timeRef?.current?.restart();
   };
 
-  const resultRef = useRef({
-    example_slug: example?.slug,
-    score:
-      Math.round((10 / (example?.num_question ?? 0)) * result.correct * 10) /
-      10,
-  });
-
+  // Làm xong toàn bộ đề → gửi lượt thi ngay (không đợi rời trang).
+  const finished =
+    numQuestion > 0 && result.correct + result.wrong === numQuestion;
   useEffect(() => {
-    resultRef.current = {
-      example_slug: example?.slug,
-      score:
-        Math.round((10 / (example?.num_question ?? 0)) * result.correct * 10) /
-        10,
-    };
-  }, [example?.slug, example?.num_question, result.correct]);
+    if (finished) submitAttempt();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- chỉ khi vừa làm xong
+  }, [finished]);
 
-  // Gửi điểm khi rời trang (đóng tab / F5) hoặc khi unmount (điều hướng trong app).
+  // Rời trang (đóng tab / F5) hoặc điều hướng trong app khi đang làm dở → gửi bằng beacon.
   useEffect(() => {
-    let shouldSendApi = false;
-
     const handleBeforeUnload = (event: BeforeUnloadEvent) => {
+      if (!attemptInProgress()) return; // chưa làm câu nào / đã nộp → không hỏi
       event.preventDefault();
       event.returnValue = "";
-      shouldSendApi = true;
     };
-
-    const handleUnload = () => {
-      if (shouldSendApi) {
-        navigator.sendBeacon(
-          `${ENV.API_URL}examples/${resultRef.current.example_slug}/scores`,
-          JSON.stringify(resultRef.current),
-        );
-      }
-    };
+    const handlePageHide = () => submitAttempt(true);
 
     window.addEventListener("beforeunload", handleBeforeUnload);
-    window.addEventListener("unload", handleUnload);
-
+    window.addEventListener("pagehide", handlePageHide);
     return () => {
-      shouldSendApi = true;
-      handleUnload();
+      submitAttempt(true);
       window.removeEventListener("beforeunload", handleBeforeUnload);
-      window.removeEventListener("unload", handleUnload);
+      window.removeEventListener("pagehide", handlePageHide);
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- đăng ký 1 lần, đọc state qua ref
   }, []);
 
   useEffect(() => {
-    buttonRefs.current[currentQuestion]?.scrollIntoView({
-      behavior: "smooth",
-      block: "center",
-      inline: "center",
-    });
+    scrollToCenter(buttonRefs.current[currentQuestion]);
   }, [currentQuestion]);
 
   useEffect(() => {
-    partRefs.current[curentPart]?.scrollIntoView({
-      behavior: "smooth",
-      block: "center",
-      inline: "center",
-    });
+    scrollToCenter(partRefs.current[curentPart]);
   }, [curentPart]);
 
   if (isLoading) {
@@ -206,17 +299,19 @@ export default function Contest() {
 
   return (
     <div className="flex w-full justify-around pl-4 xsm:flex-col xsm:p-0">
-      {/* Thông tin đề */}
-      <div>
-        <div className={cn(box, "h-[18.25rem] w-[17.875rem]")}>
-          <h1 className="font-bold">{example?.name}</h1>
+      {/* Thông tin đề (mobile: xếp sau khu vực thi) */}
+      <div className="xsm:order-3">
+        <div className={cn(box, "h-[18.25rem] w-[17.875rem] xsm:h-auto")}>
+          <h1 className="font-bold wrap-break-word">{example?.name}</h1>
           <div className="mt-2.5 flex items-center">
             <Avatar
               url={example?.user.avatar ?? ""}
               size={34}
               frameUrl={example?.user.role === "admin" ? IMAGES.frame : ""}
             />
-            <p className="mx-2.5">{example?.user.name}</p>
+            <p className="mx-2.5 min-w-0 wrap-break-word">
+              {example?.user.name}
+            </p>
           </div>
           <div className="my-2.5 flex [&_*]:text-sm [&>div]:mr-4 [&>div]:flex [&_p]:pl-[0.1875rem]">
             <div>
@@ -369,26 +464,24 @@ export default function Contest() {
         </div>
       </div>
       {/* Khu vực thi */}
-      <div>
+      <div className="xsm:order-1">
         <CardContest className={box} />
       </div>
-      {/* Khu vực chuyển câu hỏi */}
+      {/* Khu vực chuyển câu hỏi (mobile: thanh dính đáy, dải số câu cuộn ngang) */}
       <div
         className={cn(
           box,
           "flex h-[28.125rem] max-w-[18.75rem] flex-col xsm:max-w-none",
+          "xsm:sticky xsm:bottom-0 xsm:z-10 xsm:order-2 xsm:my-0 xsm:h-auto xsm:flex-row xsm:flex-wrap xsm:items-center xsm:rounded-b-none xsm:px-3 xsm:pt-2 xsm:pb-[calc(0.5rem+env(safe-area-inset-bottom))] xsm:shadow-[0_-0.25rem_1rem_rgba(0,0,0,0.08)]",
         )}
       >
-        <div>
+        <div className="xsm:flex-1">
           <h3 className="font-bold">Mục lục</h3>
         </div>
-        <div className="mt-2.5 mb-auto flex flex-wrap justify-center gap-3.5 overflow-y-auto pr-2 pl-4 xsm:p-0">
+        <div className="mt-2.5 mb-auto flex flex-wrap justify-center gap-3.5 overflow-y-auto pr-2 pl-4 xsm:order-last xsm:mt-2 xsm:mb-0 xsm:w-full xsm:flex-nowrap xsm:justify-start xsm:gap-2 xsm:overflow-x-auto xsm:overflow-y-hidden xsm:overscroll-x-contain xsm:p-0 xsm:pb-1">
           {partQuestions[curentPart]?.questions?.map((item, index) => {
-            let isCorrect = false;
-            if (item.choose !== undefined) {
-              isCorrect = item.answers[item.choose].is_correct;
-            }
-            const isWrong = !isCorrect && item.choose !== undefined;
+            const isCorrect = item.correct === true;
+            const isWrong = item.correct === false;
             const active = index === currentQuestion;
 
             return (
@@ -398,8 +491,10 @@ export default function Contest() {
                   if (el) buttonRefs.current[index] = el;
                 }}
                 onClick={() => dispatch(changeQuestion(index))}
+                aria-label={`Câu ${index + 1}${isCorrect ? " (đúng)" : isWrong ? " (sai)" : ""}`}
+                aria-current={active ? "step" : undefined}
                 className={cn(
-                  "m-0 h-9 w-16 justify-center bg-disable text-black [.app-btn+&]:ml-0",
+                  "m-0 h-9 w-16 shrink-0 touch-manipulation justify-center bg-disable text-black xsm:h-10 xsm:w-12 [.app-btn+&]:ml-0",
                   isWrong && "bg-[red] text-white",
                   isCorrect && "bg-[green] text-white",
                   active && "bg-primary text-white",
@@ -410,15 +505,23 @@ export default function Contest() {
             );
           })}
         </div>
-        <div className="mt-2.5 flex items-center justify-center">
-          <Button onClick={retryExampleFalse} variant="primary">
+        <div className="mt-2.5 flex items-center justify-center xsm:mt-0">
+          <Button
+            onClick={retryExampleFalse}
+            variant="primary"
+            disable={!hasWrong}
+            disabled={!hasWrong}
+            title={hasWrong ? undefined : "Chưa có câu sai để làm lại"}
+          >
             Làm lại câu sai
           </Button>
         </div>
       </div>
-      {result.correct + result.wrong === numQuestion && (
+      {numQuestion > 0 && result.correct + result.wrong === numQuestion && (
         <PopupFinally
           partQuestions={partQuestions}
+          score={score}
+          canRetryWrong={hasWrong}
           exampleResult={{
             id: example?.id ?? 0,
             name: example?.name ?? "",
@@ -428,7 +531,10 @@ export default function Contest() {
             timeRef.current?.stop();
           }}
           handleRetry={handleRetry}
-          handleRetryExample={retryExampleFalse}
+          handleRetryExample={() => {
+            // Bắt đầu lượt làm lại câu sai → tính giờ lại từ đầu.
+            if (retryExampleFalse()) timeRef.current?.restart();
+          }}
         />
       )}
     </div>

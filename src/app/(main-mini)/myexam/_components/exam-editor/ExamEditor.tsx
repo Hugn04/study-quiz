@@ -31,13 +31,14 @@ import {
   newQuestion,
   partsFromText,
   partsToText,
+  questionType,
 } from "./questionUtils";
 import TextEditor, { type TextEditorRef } from "./TextEditor";
 
 const cardClass = "rounded-xl border border-solid border-disable bg-surface";
 
 const inputClass =
-  "h-11 w-full rounded-lg border border-solid border-disable bg-surface px-3 text-sm text-text outline-none transition-[border-color,box-shadow] duration-200 placeholder:text-sm placeholder:text-text/40 hover:border-text/30 focus:border-primary focus:ring-3 focus:ring-primary/15";
+  "h-11 w-full rounded-lg border border-solid border-disable bg-surface px-3 text-sm text-text outline-none transition-[border-color,box-shadow] duration-200 placeholder:text-sm placeholder:text-text/40 hover:border-text/30 xsm:text-base xsm:placeholder:text-base focus:border-primary focus:ring-3 focus:ring-primary/15";
 const inputErrorClass =
   "border-[#e5484d] focus:border-[#e5484d] focus:ring-[#e5484d]/15";
 
@@ -224,7 +225,18 @@ export default function ExamEditor({
     setParts((prev) =>
       prev.map((p, pi) =>
         pi === partIndex
-          ? { ...p, questions: [...p.questions, newQuestion()] }
+          ? {
+              ...p,
+              // Câu mới cùng dạng với câu đang sửa (soạn liền nhiều câu cùng dạng).
+              questions: [
+                ...p.questions,
+                newQuestion(
+                  questionType(
+                    p.questions[questionIndex] ?? { type: undefined },
+                  ),
+                ),
+              ],
+            }
           : p,
       ),
     );
@@ -352,7 +364,16 @@ export default function ExamEditor({
       router.push(ROUTES.myExam);
     } catch (error) {
       console.log(error);
-      toastSave.error(isNew ? "Tạo đề thi thất bại!" : "Lưu đề thi thất bại!");
+      // 422 = server từ chối dữ liệu (vd câu hỏi thiếu đáp án) → hiện lý do cụ thể.
+      const res = (
+        error as { response?: { status?: number; data?: { message?: string } } }
+      ).response;
+      const fallback = isNew ? "Tạo đề thi thất bại!" : "Lưu đề thi thất bại!";
+      toastSave.error(
+        res?.status === 422 && res.data?.message
+          ? `${fallback} ${res.data.message}`
+          : fallback,
+      );
       setSaving(false);
     }
   };
@@ -397,7 +418,7 @@ export default function ExamEditor({
       onClick={handleSave}
       disabled={saving}
       title={`${saveLabel} (Ctrl + S)`}
-      className="flex h-9 cursor-pointer items-center gap-2 rounded-lg border-none bg-primary px-4 text-white transition-[filter,opacity] hover:brightness-95 disabled:cursor-default disabled:opacity-70"
+      className="flex h-9 shrink-0 cursor-pointer items-center gap-2 rounded-lg border-none bg-primary px-4 text-white xsm:h-10 xsm:px-3.5 transition-[filter,opacity] hover:brightness-95 disabled:cursor-default disabled:opacity-70"
     >
       {saving ? (
         <Spinner className="size-3.5" />
@@ -416,12 +437,14 @@ export default function ExamEditor({
       className={cn(
         "flex shrink-0 items-center gap-2",
         focusMode && "flex-wrap justify-between",
+        // Mobile: công tắc giãn hết chiều ngang, không chen với tiêu đề.
+        "xsm:w-full",
       )}
     >
       <div
         role="tablist"
         aria-label="Cách soạn câu hỏi"
-        className="flex shrink-0 rounded-lg border border-solid border-disable bg-surface p-1"
+        className="flex shrink-0 rounded-lg border border-solid border-disable bg-surface p-1 xsm:flex-1"
       >
         {(
           [
@@ -436,7 +459,7 @@ export default function ExamEditor({
             aria-selected={mode === tab.key}
             onClick={() => switchMode(tab.key)}
             className={cn(
-              "flex h-8 cursor-pointer items-center gap-2 rounded-md border-none px-3 transition-colors",
+              "flex h-8 cursor-pointer items-center gap-2 rounded-md border-none px-3 transition-colors xsm:flex-1 xsm:justify-center",
               mode === tab.key
                 ? "bg-primary text-white"
                 : "bg-transparent text-text/70 hover:bg-theme",
@@ -456,7 +479,7 @@ export default function ExamEditor({
           onClick={() => setFocusMode((f) => !f)}
           aria-pressed={focusMode}
           aria-label={focusMode ? "Thoát toàn màn hình" : "Soạn toàn màn hình"}
-          className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg border border-solid border-disable bg-surface text-text/70 transition-colors hover:bg-theme hover:text-text"
+          className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-solid border-disable bg-surface text-text/70 transition-colors hover:bg-theme hover:text-text"
         >
           <FontAwesomeIcon
             className="text-sm"
@@ -464,7 +487,11 @@ export default function ExamEditor({
           />
         </button>
       </Tooltip>
-      {focusMode && <div className="ml-auto">{saveButton}</div>}
+      {focusMode && (
+        <div className="ml-auto xsm:w-full [&>button]:xsm:w-full [&>button]:xsm:justify-center">
+          {saveButton}
+        </div>
+      )}
     </div>
   );
 
@@ -482,13 +509,13 @@ export default function ExamEditor({
       onKeyDown={handleKeyDown}
     >
       {/* Thanh trên cùng: luôn thấy nút Lưu. */}
-      <div className="sticky top-0 z-10 flex items-center justify-between gap-4 border-b border-solid border-disable bg-surface/90 px-6 py-3 backdrop-blur xsm:px-4">
-        <div className="flex min-w-0 items-center gap-3">
+      <div className="sticky top-0 z-10 flex items-center justify-between gap-4 border-b border-solid border-disable bg-surface/90 px-6 py-3 backdrop-blur xsm:gap-2 xsm:px-3 xsm:py-2.5">
+        <div className="flex min-w-0 items-center gap-3 xsm:gap-1.5">
           <button
             type="button"
             onClick={handleBack}
             aria-label="Quay lại đề thi của tôi"
-            className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-lg border-none bg-transparent text-text/70 hover:bg-theme hover:text-text"
+            className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-lg border-none bg-transparent text-text/70 hover:bg-theme hover:text-text xsm:h-10 xsm:w-10"
           >
             <FontAwesomeIcon className="text-sm" icon={faArrowLeft} />
           </button>
@@ -496,12 +523,12 @@ export default function ExamEditor({
             <h1 className="truncate text-base font-semibold">
               {name.trim() || (isNew ? "Tạo đề thi mới" : "Sửa đề thi")}
             </h1>
-            <span className="text-xs text-text/50">
+            <span className="truncate text-xs text-text/50 xsm:text-sm">
               {hasQuestions
                 ? `${parts.length} phần · ${totalQuestions} câu`
                 : "Chưa có câu hỏi"}
               {hasQuestions && issues > 0 && (
-                <span className="text-xs text-[#b7791f] dark:text-[#f5c26b]">
+                <span className="text-xs text-[#b7791f] xsm:text-sm dark:text-[#f5c26b]">
                   {" "}
                   · {issues} câu chưa hoàn chỉnh
                 </span>
@@ -529,9 +556,9 @@ export default function ExamEditor({
         </div>
       </div>
 
-      <div className="flex flex-col gap-5 p-6 xsm:p-4">
+      <div className="flex flex-col gap-5 p-6 xsm:gap-4 xsm:p-4 xsm:pb-[calc(1rem+env(safe-area-inset-bottom))]">
         {/* Thông tin đề thi */}
-        <section className={cn(cardClass, "p-5")}>
+        <section className={cn(cardClass, "p-5 xsm:p-4")}>
           <h2 className="mb-4 text-base font-semibold">Thông tin đề thi</h2>
           <div className="flex gap-6 xsm:flex-col">
             <div className="flex flex-1 flex-col gap-4">
@@ -551,7 +578,9 @@ export default function ExamEditor({
                   className={cn(inputClass, infoErrors.name && inputErrorClass)}
                 />
                 {infoErrors.name && (
-                  <p className="text-xs text-[#e5484d]">{infoErrors.name}</p>
+                  <p className="text-xs text-[#e5484d] xsm:text-sm">
+                    {infoErrors.name}
+                  </p>
                 )}
               </div>
               <div className="grid grid-cols-[10rem_1fr] gap-4 xsm:grid-cols-1">
@@ -577,7 +606,7 @@ export default function ExamEditor({
                     )}
                   />
                   {infoErrors.credits && (
-                    <p className="text-xs text-[#e5484d]">
+                    <p className="text-xs text-[#e5484d] xsm:text-sm">
                       {infoErrors.credits}
                     </p>
                   )}
@@ -604,11 +633,12 @@ export default function ExamEditor({
             <div className="flex flex-col gap-1.5">
               <span className="text-sm font-medium">
                 Ảnh bìa{" "}
-                <span className="text-xs font-normal text-text/50">
+                <span className="text-xs font-normal text-text/50 xsm:text-sm">
                   (không bắt buộc)
                 </span>
               </span>
               <DropImage
+                aspect={16 / 9}
                 className="aspect-video h-auto w-[18rem] xsm:w-full"
                 url={initial.image || ""}
                 ref={imageRef}
@@ -625,18 +655,18 @@ export default function ExamEditor({
             "flex flex-col gap-5",
             // Toàn màn hình: khoá cuộn, chỉ ô soạn / lưới câu hỏi tự cuộn bên trong.
             focusMode &&
-              "fixed inset-0 z-40 overflow-hidden overscroll-none bg-theme p-4",
+              "fixed inset-0 z-40 overflow-hidden overscroll-none bg-theme p-4 xsm:gap-3 xsm:p-3 xsm:pt-[max(0.75rem,env(safe-area-inset-top))] xsm:pb-[max(0.75rem,env(safe-area-inset-bottom))]",
           )}
         >
           <div
             className={cn(
-              "flex items-center justify-between gap-3",
+              "flex items-center justify-between gap-3 xsm:flex-col xsm:items-stretch",
               focusMode && "hidden",
             )}
           >
             <div className="flex min-w-0 flex-col">
               <h2 className="truncate text-base font-semibold">Câu hỏi</h2>
-              <span className="text-xs text-text/50">
+              <span className="text-xs text-text/50 xsm:text-sm">
                 {mode === "text"
                   ? "Dán hoặc gõ cả đề theo cú pháp, có thể nhập từ file Word"
                   : "Soạn lần lượt từng câu, chọn đáp án đúng bằng chữ cái"}
@@ -648,7 +678,7 @@ export default function ExamEditor({
             className={cn(
               "grid grid-cols-[1fr_20rem] gap-5 xlg:grid-cols-1",
               focusMode
-                ? "h-full min-h-0 gap-4 xlg:grid-rows-[minmax(0,1fr)_auto]"
+                ? "h-full min-h-0 gap-4 xsm:gap-3 xlg:grid-rows-[minmax(0,1fr)_auto]"
                 : "-mt-2 items-start",
             )}
           >
@@ -689,7 +719,7 @@ export default function ExamEditor({
               className={cn(
                 "flex flex-col gap-3",
                 focusMode
-                  ? "h-full min-h-0 xlg:max-h-[40dvh]"
+                  ? "h-full min-h-0 xlg:max-h-[40dvh] xsm:gap-2"
                   : "sticky top-20 xlg:static",
               )}
             >
@@ -723,7 +753,7 @@ export default function ExamEditor({
                     icon={faListCheck}
                   />
                   <p className="text-sm font-medium">Chưa có câu hỏi</p>
-                  <p className="text-xs text-text/50">
+                  <p className="text-xs text-text/50 xsm:text-sm">
                     Gõ hoặc dán đề vào ô văn bản, danh sách câu hỏi sẽ hiện ở
                     đây để bạn kiểm tra.
                   </p>
@@ -742,7 +772,7 @@ export default function ExamEditor({
                     className="text-xs"
                     icon={faTriangleExclamation}
                   />
-                  <span className="text-xs font-medium">
+                  <span className="text-xs font-medium xsm:text-sm">
                     {issues} câu chưa hoàn chỉnh – bấm để đến câu đầu tiên
                   </span>
                 </button>

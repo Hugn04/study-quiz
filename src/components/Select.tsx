@@ -50,6 +50,8 @@ interface SelectProps<T> {
   defaultValue?: T;
   /** Nhãn nằm trên viền ô (giống Input). */
   title?: string;
+  /** Render dropdown tại chỗ thay vì portal — dùng khi Select nằm trong Drawer / Dialog. */
+  inline?: boolean;
   ref?: Ref<SelectRef<T>>;
 }
 
@@ -74,6 +76,7 @@ export default function Select<T>({
   canClose,
   style,
   className,
+  inline,
   ref,
 }: SelectProps<T>) {
   const { showToast } = useGlobalContext();
@@ -203,7 +206,7 @@ export default function Select<T>({
                     e.stopPropagation();
                     setSelected(null);
                   }}
-                  className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-text/50 hover:bg-theme hover:text-text"
+                  className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-text/50 hover:bg-theme hover:text-text xsm:h-8 xsm:w-8"
                 >
                   <X className="size-3.5" />
                 </span>
@@ -220,8 +223,12 @@ export default function Select<T>({
         </div>
 
         <PopoverContent
+          portal={!inline}
+          // vaul: kéo trong danh sách là cuộn, không kéo đóng drawer.
+          data-vaul-no-drag={inline ? "" : undefined}
           align="start"
           sideOffset={6}
+          collisionPadding={12}
           onKeyDown={handleKeyDown}
           // Có ô tìm kiếm thì để Radix focus vào nó; không có thì giữ focus ở danh sách.
           onOpenAutoFocus={(e) => {
@@ -242,7 +249,7 @@ export default function Select<T>({
                   setHighlight(0);
                 }}
                 placeholder="Tìm kiếm..."
-                className="h-10 w-full border-none bg-transparent text-sm text-text outline-none placeholder:text-sm placeholder:text-text/40"
+                className="h-10 w-full border-none bg-transparent text-sm text-text outline-none placeholder:text-sm placeholder:text-text/40 xsm:h-11 xsm:text-base xsm:placeholder:text-base"
               />
             </div>
           )}
@@ -252,7 +259,7 @@ export default function Select<T>({
             id={listId}
             role="listbox"
             tabIndex={-1}
-            className="max-h-64 overflow-y-auto p-1 outline-none"
+            className="max-h-64 overflow-y-auto overscroll-contain p-1 outline-none"
           >
             {options.length === 0 ? (
               <p className="px-2 py-6 text-center text-sm text-text/50">
@@ -269,7 +276,7 @@ export default function Select<T>({
                     onClick={() => choose(item)}
                     onMouseMove={() => setHighlight(index)}
                     className={cn(
-                      "flex cursor-pointer items-center gap-2 rounded-md px-2 py-2 transition-colors",
+                      "flex cursor-pointer items-center gap-2 rounded-md px-2 py-2 transition-colors xsm:py-2.5",
                       index === highlight && "bg-theme",
                     )}
                   >

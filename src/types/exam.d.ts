@@ -62,16 +62,56 @@ export interface Sector {
 }
 
 export interface PartQuestion {
+  id?: number;
   name: string;
   questions: Question[];
 }
-export interface Question {
-  img?: { url: string }[];
-  name: string;
-  answers: Answer[];
-  choose?: number;
+
+/** Dạng câu hỏi — xử lý ở `@/utils/questionTypes`, khớp backend app/QuestionTypes. */
+export type QuestionType =
+  | "single_choice"
+  | "multiple_choice"
+  | "true_false"
+  | "fill_blank"
+  | "ordering"
+  | "matching";
+
+export interface QuestionSettings {
+  /** fill_blank: phân biệt hoa thường khi so khớp. */
+  case_sensitive?: boolean;
 }
+
+/**
+ * Câu trả lời khi làm bài (xem `isResponseComplete` / `gradeQuestion`):
+ * number (một đáp án, đúng/sai) · number[] (nhiều đáp án, sắp xếp, ghép cặp) · string (điền).
+ */
+export type QuestionResponse = number | number[] | string;
+
+export interface Question {
+  id?: number;
+  /** Mặc định single_choice. */
+  type?: QuestionType;
+  name: string;
+  explanation?: string | null;
+  /** Điểm của câu, mặc định 1. */
+  points?: number;
+  settings?: QuestionSettings | null;
+  img?: { url: string }[];
+  answers: Answer[];
+
+  /* ---- Trạng thái khi làm bài (chỉ ở client) ---- */
+  response?: QuestionResponse;
+  /** Kết quả chấm câu trả lời đã nộp. */
+  correct?: boolean;
+  /** ordering: thứ tự xáo ban đầu của các mục; matching: thứ tự cột vế phải. */
+  order?: number[];
+}
+
 export interface Answer {
-  is_correct: boolean;
+  id?: number;
+  /** Nội dung lựa chọn / đáp án chấp nhận / mục sắp xếp / vế trái ghép cặp. */
   option: string;
+  is_correct: boolean;
+  /** matching: { match: vế phải đúng }. */
+  meta?: { match?: string } | null;
 }

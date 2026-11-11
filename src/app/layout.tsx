@@ -1,11 +1,13 @@
 import { config } from "@fortawesome/fontawesome-svg-core";
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 
 import ThemeScript from "@/components/ThemeScript";
 import AppProviders from "@/providers/AppProviders";
 
 import "@fortawesome/fontawesome-svg-core/styles.css";
+// CSS thư viện trước globals.css → style trong globals.css đè được (vd toast).
+import "react-toastify/dist/ReactToastify.css";
 import "./globals.css";
 
 // Nạp CSS của FontAwesome tĩnh (ở trên) thay vì chèn bằng JS phía client
@@ -18,6 +20,13 @@ const inter = Inter({
 });
 
 const APP_NAME = process.env.NEXT_PUBLIC_APP_NAME ?? "HugnQuiz";
+
+// viewport-fit=cover → env(safe-area-inset-*) có giá trị (tai thỏ / thanh home trên iOS).
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+};
 
 export const metadata: Metadata = {
   metadataBase: process.env.NEXT_PUBLIC_DOMAIN
@@ -45,7 +54,7 @@ export default function RootLayout({
       <head>
         <ThemeScript />
       </head>
-      <body className="flex h-screen w-screen flex-col overflow-hidden">
+      <body className="flex h-dvh w-full flex-col overflow-hidden">
         <AppProviders>{children}</AppProviders>
       </body>
     </html>

@@ -16,12 +16,20 @@ import type { ExamListUrl } from "@/services/exam";
 
 const MESSENGER_URL = "https://messenger.com/t/61560210548651";
 
-type Action = { label: string; href: string; icon: IconDefinition };
+type Action = {
+  label: string;
+  href: string;
+  icon: IconDefinition;
+  /** Ẩn trên mobile (tạo / sửa đề chỉ hỗ trợ trên máy tính). */
+  desktopOnly?: boolean;
+};
 
 type Content = {
   icon: IconDefinition;
   title: string;
   description: string;
+  /** Câu thêm chỉ hiện trên mobile. */
+  mobileNote?: string;
   primary?: Action;
   secondary?: Action;
 };
@@ -30,6 +38,7 @@ const CREATE: Action = {
   label: "Tạo đề thi",
   href: ROUTES.createExample,
   icon: faPlus,
+  desktopOnly: true,
 };
 const EXPLORE: Action = {
   label: "Khám phá đề thi",
@@ -52,6 +61,7 @@ const getContent = (url: ExamListUrl, filtered: boolean): Content => {
       title: "Bạn chưa tạo đề thi nào",
       description:
         "Dán nội dung đề hoặc nhập từ file Word — chỉ mất vài phút là có đề để ôn tập và chia sẻ cho bạn bè.",
+      mobileNote: "Hãy mở trang này trên máy tính để tạo đề.",
       primary: CREATE,
       secondary: EXPLORE,
     };
@@ -70,6 +80,7 @@ const getContent = (url: ExamListUrl, filtered: boolean): Content => {
     title: "Chưa có đề thi nào",
     description:
       "Kho đề đang được cập nhật. Bạn có thể tự tạo đề đầu tiên hoặc nhắn cho chúng tôi môn bạn cần.",
+    mobileNote: "Tạo đề được hỗ trợ trên máy tính.",
     primary: CREATE,
   };
 };
@@ -86,7 +97,7 @@ export default function EmptyExamState({
   const content = getContent(url, filtered);
 
   return (
-    <div className="flex h-full min-h-[24rem] items-center justify-center p-6">
+    <div className="flex h-full min-h-[24rem] items-center justify-center p-6 xsm:px-4">
       <div className="flex max-w-[28rem] flex-col items-center text-center animate-in fade-in-0 slide-in-from-bottom-2 duration-300 motion-reduce:animate-none">
         {/* Biểu tượng trong các vòng tròn mờ */}
         <div className="relative mb-6 flex h-28 w-28 items-center justify-center">
@@ -100,6 +111,12 @@ export default function EmptyExamState({
         <h2 className="text-lg font-semibold">{content.title}</h2>
         <p className="mt-2 text-sm leading-relaxed text-text/60">
           {content.description}
+          {content.mobileNote && (
+            <span className="hidden text-sm xsm:inline">
+              {" "}
+              {content.mobileNote}
+            </span>
+          )}
         </p>
 
         {(content.primary || content.secondary) && (
@@ -111,7 +128,8 @@ export default function EmptyExamState({
                   key={action.href}
                   href={action.href}
                   className={cn(
-                    "flex h-10 items-center gap-2 rounded-lg px-4 transition-[filter,background-color]",
+                    "flex h-10 items-center gap-2 rounded-lg px-4 transition-[filter,background-color] xsm:h-11",
+                    action.desktopOnly && "xsm:hidden",
                     i === 0
                       ? "bg-primary text-white hover:brightness-95"
                       : "border border-solid border-disable bg-surface text-text hover:bg-theme",
@@ -128,18 +146,18 @@ export default function EmptyExamState({
           href={MESSENGER_URL}
           target="_blank"
           rel="noopener noreferrer"
-          className="mt-6 flex items-center gap-2 rounded-full px-3 py-1.5 text-text/60 transition-colors hover:bg-surface hover:text-text"
+          className="mt-6 flex items-center gap-2 rounded-full px-3 py-1.5 text-text/60 transition-colors hover:bg-surface hover:text-text xsm:py-2"
         >
           <Image
-            className="h-5 w-5"
+            className="h-5 w-5 shrink-0"
             src={IMAGES.imageMess}
             alt=""
             width={40}
             height={40}
           />
-          <span className="text-xs">
+          <span className="text-xs xsm:text-sm">
             Cần hỗ trợ hoặc muốn thêm đề?{" "}
-            <span className="text-xs font-semibold text-[#0a7cff]">
+            <span className="text-xs font-semibold text-[#0a7cff] xsm:text-sm">
               Nhắn tin qua Messenger
             </span>
           </span>

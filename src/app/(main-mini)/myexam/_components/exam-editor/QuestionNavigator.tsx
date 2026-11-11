@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
 import type { PartQuestion } from "@/types/exam";
 
 import PartTabs from "./PartTabs";
-import { questionIssue } from "./questionUtils";
+import { questionIssue, questionType, typeInfo } from "./questionUtils";
 
 /** Bảng chọn phần + lưới số câu; câu chưa hợp lệ được tô cam. */
 export default function QuestionNavigator({
@@ -128,30 +128,43 @@ export default function QuestionNavigator({
       >
         {questions.map((question, index) => {
           const active = index === questionIndex;
-          const invalid = !!questionIssue(question);
+          const issue = questionIssue(question);
+          const type = questionType(question);
+          const label = typeInfo(type).label;
           return (
             <button
               key={index}
               type="button"
               onClick={() => onSelectQuestion(index)}
               aria-current={active ? "true" : undefined}
-              title={invalid ? questionIssue(question) : undefined}
+              title={issue ? `${label} · ${issue}` : label}
               className={cn(
-                "flex aspect-square cursor-pointer items-center justify-center rounded-lg border border-solid transition-colors",
+                "relative flex aspect-square cursor-pointer items-center justify-center rounded-lg border border-solid transition-colors",
                 active
                   ? "border-primary bg-primary text-white"
-                  : invalid
+                  : issue
                     ? "border-[#f5a623]/60 bg-[#f5a623]/10 text-[#b7791f] hover:border-[#f5a623] dark:text-[#f5c26b]"
                     : "border-disable bg-surface text-text/80 hover:border-primary/60 hover:text-primary",
               )}
             >
               <span className="text-xs font-semibold">{index + 1}</span>
+              {/* Dạng khác "một đáp án" → chấm nhỏ ở góc. */}
+              {type !== "single_choice" && (
+                <span
+                  aria-hidden
+                  className={cn(
+                    "absolute top-1 right-1 h-1.5 w-1.5 rounded-full",
+                    active ? "bg-white/80" : "bg-primary/60",
+                  )}
+                />
+              )}
+              <span className="sr-only">, {label}</span>
             </button>
           );
         })}
       </div>
 
-      <div className="flex items-center gap-3 px-4 pb-3">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 pb-3">
         <span className="flex items-center gap-1.5">
           <span className="h-2.5 w-2.5 rounded-sm bg-primary" />
           <span className="text-xs text-text/60">Đang sửa</span>
@@ -159,6 +172,10 @@ export default function QuestionNavigator({
         <span className="flex items-center gap-1.5">
           <span className="h-2.5 w-2.5 rounded-sm border border-solid border-[#f5a623]/60 bg-[#f5a623]/10" />
           <span className="text-xs text-text/60">Chưa hoàn chỉnh</span>
+        </span>
+        <span className="flex items-center gap-1.5">
+          <span className="h-1.5 w-1.5 rounded-full bg-primary/60" />
+          <span className="text-xs text-text/60">Dạng khác</span>
         </span>
       </div>
 

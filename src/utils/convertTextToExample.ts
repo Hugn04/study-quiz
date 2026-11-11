@@ -1,4 +1,6 @@
-import type { Answer, PartQuestion, Question } from "@/types/exam";
+import type { PartQuestion, Question } from "@/types/exam";
+
+import { parseQuestionLines } from "./questionTypes";
 
 export const splitPart = (text: string): string[] => {
   const delimiter = "\n'";
@@ -17,43 +19,68 @@ export const splitPart = (text: string): string[] => {
   return finalResult;
 };
 
-const convertTextToExample = (text: string): PartQuestion[] => {
-  const objExample = splitPart(text);
-  const result = objExample.reduce((total: PartQuestion[], stringExample) => {
-    //console.log(index, 'example', objExample);
+/**
+ * Văn bản → đề. Phần bắt đầu bằng dòng `'Tên phần`, các câu cách nhau ≥ 1 dòng trống.
+ * Cú pháp từng câu (thẻ dạng câu, đáp án, giải thích): xem `parseQuestionLines`.
+ */
+const convertTextToExample = (text: string): PartQuestion[] =>
+  splitPart(text).map((stringExample) => {
     let namePart = "";
-    const example = stringExample
+    const blocks = stringExample
       .split(/(\n{2,})/)
       .filter((dong) => dong.trim() !== "");
-    const questions = example.reduce((total: Question[], value, index) => {
-      const arrExample = value.split("\n").filter((dong) => dong.trim() !== "");
-      //console.log(index, arrExample);
+    const questions: Question[] = blocks.map((value, index) => {
+      const lines = value.split("\n").filter((dong) => dong.trim() !== "");
       if (index === 0) {
         namePart =
-          arrExample[0][0] === "'"
-            ? arrExample.splice(0, 1)[0].replace("'", "")
+          lines[0]?.[0] === "'"
+            ? lines.splice(0, 1)[0].replace("'", "")
             : "Phần 1";
       }
-      const nameQuestion = arrExample.splice(0, 1)[0];
-
-      const answers = arrExample.reduce((total: Answer[], value) => {
-        const answer = value.replace("*", "");
-        total.push({ option: answer, is_correct: value[0] === "*" });
-        return total;
-      }, []);
-      total.push({ name: nameQuestion, answers: answers });
-      return total;
-    }, []);
-
-    total.push({ name: namePart, questions: questions });
-    return total;
-  }, []);
-  return result;
-};
+      return parseQuestionLines(lines);
+    });
+    return { name: namePart, questions };
+  });
 
 /** Mẫu đề dạng văn bản (dùng cho hướng dẫn ở trang tạo / sửa đề). */
-export const EXAM_TEXT_TEMPLATE =
-  "'Phần 1\nCâu 1:\n*Đáp án A\nĐáp án B\nĐáp án C\n\nCâu 2:\nĐáp án A\n*Đáp án B\nĐáp án C\n\nCâu 3:\nĐáp án A\n*Đáp án B\nĐáp án C\n\n'Phần 2\nCâu 1:\n*Đáp án A\nĐáp án B\nĐáp án C\n\nCâu 2:\n*Đáp án A\nĐáp án B\nĐáp án C\n\n";
+export const EXAM_TEXT_TEMPLATE = [
+  "'Phần 1: Trắc nghiệm",
+  "Câu 1: Câu một đáp án (không cần thẻ), thêm * trước đáp án đúng",
+  "*Đáp án A",
+  "Đáp án B",
+  "Đáp án C",
+  "",
+  "[multiple, 2 points]",
+  "Câu 2: Chọn tất cả số chẵn",
+  "*2",
+  "3",
+  "*4",
+  "Giải thích: Số chẵn chia hết cho 2.",
+  "",
+  "[true-false]",
+  "Câu 3: Trái Đất quay quanh Mặt Trời",
+  "*Đúng",
+  "Sai",
+  "",
+  "'Phần 2: Tự luận ngắn",
+  "[fill]",
+  "Câu 1: Thủ đô của Việt Nam là?",
+  "Hà Nội",
+  "Ha Noi",
+  "",
+  "[ordering]",
+  "Câu 2: Sắp xếp theo thứ tự tăng dần (ghi đúng thứ tự)",
+  "1",
+  "2",
+  "3",
+  "",
+  "[matching]",
+  "Câu 3: Ghép nước với thủ đô",
+  "Việt Nam = Hà Nội",
+  "Nhật Bản = Tokyo",
+  "Pháp = Paris",
+  "",
+].join("\n");
 
 /** Vị trí con trỏ trong văn bản → đang ở phần / câu nào. */
 export function getPartAndQuestion(text: string, caretPos: number) {

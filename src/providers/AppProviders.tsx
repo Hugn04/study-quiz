@@ -2,7 +2,6 @@
 
 import { GoogleOAuthProvider } from "@react-oauth/google";
 import type { ReactNode } from "react";
-import "react-toastify/dist/ReactToastify.css";
 
 import ENV from "@/configs/env";
 

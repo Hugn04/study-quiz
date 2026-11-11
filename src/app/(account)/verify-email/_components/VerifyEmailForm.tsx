@@ -169,7 +169,7 @@ export default function VerifyEmailForm() {
         description={
           <>
             Nhập mã 6 số vừa được gửi tới{" "}
-            <span className="text-sm font-semibold text-text">
+            <span className="text-sm font-semibold wrap-anywhere text-text">
               {state.email}
             </span>
             .
@@ -192,7 +192,7 @@ export default function VerifyEmailForm() {
         {error}
       </p>
 
-      <div className="mt-3 flex items-center justify-between">
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
         <span className="text-xs text-text/60">
           {expired ? (
             <span className="text-xs text-[#e5484d]">Mã đã hết hạn</span>
@@ -209,7 +209,7 @@ export default function VerifyEmailForm() {
           type="button"
           onClick={handleResend}
           disabled={resending || resendIn > 0}
-          className="cursor-pointer border-none bg-transparent p-0 text-xs font-medium text-primary hover:underline disabled:cursor-default disabled:text-text/40 disabled:no-underline"
+          className="cursor-pointer border-none bg-transparent p-0 text-xs font-medium text-primary hover:underline disabled:cursor-default disabled:text-text/40 disabled:no-underline xsm:-my-1.5 xsm:py-1.5 xsm:text-sm"
         >
           {resending
             ? "Đang gửi..."

@@ -198,6 +198,22 @@ export default function TextEditor({
           <li className="text-xs text-text/70">
             Các câu hỏi cách nhau bằng <b className="text-xs">một dòng trống</b>
           </li>
+          <li className="text-xs text-text/70">
+            Dạng câu: thẻ ngay trên câu hỏi –{" "}
+            <code className="text-xs font-semibold">[multiple]</code>,{" "}
+            <code className="text-xs font-semibold">[true-false]</code>,{" "}
+            <code className="text-xs font-semibold">[fill]</code> (mỗi dòng 1
+            đáp án chấp nhận),{" "}
+            <code className="text-xs font-semibold">[ordering]</code> (ghi đúng
+            thứ tự), <code className="text-xs font-semibold">[matching]</code> (
+            <code className="text-xs font-semibold">trái = phải</code>); thêm{" "}
+            <code className="text-xs font-semibold">2 points</code> vào thẻ để
+            đổi điểm
+          </li>
+          <li className="text-xs text-text/70">
+            <code className="text-xs font-semibold">Giải thích: ...</code> –
+            dòng giải thích ở cuối câu (tùy chọn)
+          </li>
         </ul>
         {keepNotice && !value.trim() && (
           <div className="flex items-center gap-2 rounded-lg bg-[#f5a623]/10 px-3 py-2 text-[#b7791f] dark:text-[#f5c26b]">

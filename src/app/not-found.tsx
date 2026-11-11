@@ -11,8 +11,8 @@ export const metadata: Metadata = {
 
 export default function NotFound() {
   return (
-    <div className="h-screen w-full">
-      <div className="mx-auto h-full bg-white p-[6.25rem] text-center xsm:px-2.5 xsm:pt-[4.375rem] xsm:pb-2.5">
+    <div className="h-dvh w-full">
+      <div className="mx-auto h-full bg-white p-[6.25rem] text-center xsm:px-4 xsm:pt-[4.375rem] xsm:pb-2.5">
         <Image
           className="inline-block h-auto w-[31.4375rem] xsm:w-[70%]"
           src={IMAGES.notFound404}
@@ -28,7 +28,7 @@ export default function NotFound() {
         </h3>
         <br />
         <Link
-          className="rounded-[0.1875rem] bg-[#3498db] px-5 py-2.5 text-center font-bold text-white hover:text-[#ff0]"
+          className="rounded-[0.1875rem] bg-[#3498db] px-5 py-2.5 text-center font-bold text-white hover:text-[#ff0] xsm:inline-block xsm:px-6 xsm:py-3"
           href={ROUTES.home}
         >
           Quay về trang chủ

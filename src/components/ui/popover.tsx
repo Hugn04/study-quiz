@@ -15,10 +15,15 @@ function PopoverContent({
   className,
   align = "center",
   sideOffset = 4,
+  portal = true,
   ...props
-}: React.ComponentProps<typeof PopoverPrimitive.Content>) {
+}: React.ComponentProps<typeof PopoverPrimitive.Content> & {
+  /** false → render tại chỗ (vd trong Drawer/Dialog: portal ra body sẽ bị coi là bấm ra ngoài). */
+  portal?: boolean;
+}) {
+  const Wrapper = portal ? PopoverPrimitive.Portal : React.Fragment;
   return (
-    <PopoverPrimitive.Portal>
+    <Wrapper>
       <PopoverPrimitive.Content
         align={align}
         sideOffset={sideOffset}
@@ -28,7 +33,7 @@ function PopoverContent({
         )}
         {...props}
       />
-    </PopoverPrimitive.Portal>
+    </Wrapper>
   );
 }
 

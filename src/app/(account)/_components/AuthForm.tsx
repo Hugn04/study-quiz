@@ -48,7 +48,7 @@ export function AuthHeader({
 }
 
 const inputClass =
-  "h-full min-w-0 flex-1 border-none bg-transparent text-sm text-text outline-none placeholder:text-sm placeholder:text-text/40";
+  "h-full min-w-0 flex-1 border-none bg-transparent text-sm text-text outline-none placeholder:text-sm placeholder:text-text/40 xsm:text-base xsm:placeholder:text-base";
 
 type FieldProps = InputHTMLAttributes<HTMLInputElement> & {
   id: string;
@@ -72,7 +72,7 @@ function FieldFrame({
 }) {
   return (
     <div className="flex flex-col gap-1.5">
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between gap-2">
         <label htmlFor={id} className="text-sm font-medium">
           {label}
         </label>
@@ -142,7 +142,7 @@ export function PasswordField({
       <button
         type="button"
         onClick={() => setShow((s) => !s)}
-        className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-md border-none bg-transparent text-text/50 hover:bg-theme hover:text-text"
+        className="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-md border-none bg-transparent text-text/50 hover:bg-theme hover:text-text xsm:-mr-1.5 xsm:h-9 xsm:w-9"
         aria-label={show ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
       >
         <FontAwesomeIcon className="text-sm" icon={show ? faEyeSlash : faEye} />
@@ -191,7 +191,7 @@ export function AuthSwitch({
       {question}{" "}
       <Link
         href={href}
-        className="text-sm font-semibold text-primary hover:underline"
+        className="text-sm font-semibold text-primary hover:underline xsm:inline-block xsm:py-1.5"
       >
         {label}
       </Link>

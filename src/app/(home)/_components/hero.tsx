@@ -30,7 +30,7 @@ const actionBtnBase =
 
 export default function Hero() {
   return (
-    <section className="relative flex items-center justify-between overflow-hidden px-5 py-10 xsm:pt-15 xsm:pb-20">
+    <section className="relative flex items-center justify-between overflow-hidden px-5 py-10 xsm:px-4 xsm:pt-15 xsm:pb-20">
       <style href="home-keyframes" precedence="default">
         {FLOAT_KEYFRAMES}
       </style>
@@ -46,7 +46,7 @@ export default function Hero() {
         />
       </div>
 
-      <div className="relative z-2 max-w-[56.25rem] animate-in text-center duration-1000 ease-out fade-in slide-in-from-bottom-7.5">
+      <div className="relative z-2 max-w-[56.25rem] min-w-0 animate-in text-center duration-1000 ease-out fade-in slide-in-from-bottom-7.5">
         <div className="mb-7.5 inline-flex items-center gap-2 rounded-[3.125rem] border border-white/30 bg-theme px-6 py-2.5 text-sm font-medium text-text backdrop-blur-[0.625rem]">
           <span className="text-xl">🎓</span>
           <span>Nền tảng ôn thi hàng đầu</span>
@@ -60,14 +60,14 @@ export default function Hero() {
           </span>
         </h1>
 
-        <p className="mx-auto mb-10 max-w-[43.75rem] text-lg leading-[1.8] text-text xsm:text-base">
+        <p className="mx-auto mb-10 max-w-[43.75rem] text-lg leading-[1.8] text-text xsm:mb-8 xsm:text-base xsm:leading-relaxed">
           Ôn luyện hiệu quả với ngân hàng câu hỏi đa dạng, giải thích chi tiết.
           Nền tảng của chúng tôi là bước đệm vững chắc giúp bạn tự tin đạt điểm
           cao và sẵn sàng cho môi trường học tập thực tiễn tại Đại học Kinh
           doanh và Công nghệ Hà Nội.
         </p>
 
-        <div className="mb-15 flex flex-wrap justify-center gap-4 xsm:w-full xsm:flex-col">
+        <div className="mb-15 flex flex-wrap justify-center gap-4 xsm:mb-10 xsm:w-full xsm:flex-col xsm:gap-3">
           <Button
             to={ROUTES.exam}
             className={cn(
@@ -86,7 +86,7 @@ export default function Hero() {
           />
         </div>
 
-        <div className="mx-auto flex max-w-[50rem] items-center justify-center gap-10 border-t border-white/20 pt-10 xsm:gap-5">
+        <div className="mx-auto flex max-w-[50rem] items-center justify-center gap-10 border-t border-white/20 pt-10 xsm:gap-8 xsm:pt-8">
           {STATS.map((stat) => (
             <div key={stat.label} className="text-center">
               <div className="mb-2 text-[2.25rem] font-bold text-[red]">

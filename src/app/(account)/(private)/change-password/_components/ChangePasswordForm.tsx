@@ -88,8 +88,10 @@ export default function ChangePasswordForm() {
           user ? (
             <>
               Tài khoản{" "}
-              <span className="text-sm font-medium">{user.email}</span>. Sau khi
-              đổi, bạn cần đăng nhập lại trên mọi thiết bị.
+              <span className="text-sm font-medium wrap-anywhere">
+                {user.email}
+              </span>
+              . Sau khi đổi, bạn cần đăng nhập lại trên mọi thiết bị.
             </>
           ) : (
             "Sau khi đổi, bạn cần đăng nhập lại trên mọi thiết bị."

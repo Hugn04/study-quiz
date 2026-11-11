@@ -61,7 +61,6 @@ export default function EditExample() {
 
   const handleSave = async (values: ExamEditorValues) => {
     await request.put(`examples/${subject}`, {
-      count_question: values.count_question,
       name: values.name,
       sector: values.sector,
       credits: values.credits,

@@ -61,7 +61,7 @@ function OptionToggle({
       </span>
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="text-sm font-medium">{title}</span>
-        <span className="text-xs text-text/60">{description}</span>
+        <span className="text-xs text-text/60 xsm:text-sm">{description}</span>
       </span>
       {/* Công tắc */}
       <span
@@ -115,14 +115,14 @@ export default function PopupStart({
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent
           aria-describedby={undefined}
-          className="flex w-[28rem] max-w-[92%] flex-col gap-5 rounded-2xl border-disable bg-surface p-6 text-text sm:rounded-2xl"
+          className="flex w-[28rem] max-w-[92%] flex-col gap-5 rounded-2xl border-disable bg-surface p-6 text-text sm:rounded-2xl xsm:max-h-[calc(100dvh-1.5rem)] xsm:w-[calc(100%-1.5rem)] xsm:max-w-none xsm:gap-4 xsm:overflow-y-auto xsm:p-4"
         >
           <div className="flex flex-col gap-1 pr-6">
             <DialogTitle asChild>
               <h2 className="text-lg font-semibold">Sẵn sàng làm bài?</h2>
             </DialogTitle>
             {examName && (
-              <p className="text-sm text-text/60">
+              <p className="text-sm text-text/60 wrap-break-word">
                 {examName}
                 {numQuestion ? ` · ${numQuestion} câu` : ""}
               </p>
@@ -152,7 +152,7 @@ export default function PopupStart({
           <button
             type="button"
             onClick={handleStart}
-            className="flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-lg border-none bg-primary text-white transition-[filter] hover:brightness-95"
+            className="flex h-11 w-full shrink-0 cursor-pointer items-center justify-center gap-2 rounded-lg border-none bg-primary text-white transition-[filter] hover:brightness-95 xsm:h-12"
           >
             <FontAwesomeIcon className="text-sm" icon={faCirclePlay} />
             <span className="text-base font-semibold">Bắt đầu vào thi</span>

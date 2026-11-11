@@ -1,5 +1,16 @@
 import type { PartQuestion } from "@/types/exam";
 
+import { questionToLines } from "./questionTypes";
+
+/** Ảnh câu hỏi lưu đường dẫn tương đối trên S3 của PESTHUBT. */
+const IMAGE_HOST = "https://pesthubt.s3-ap-southeast-1.amazonaws.com";
+
+/**
+ * Đề → văn bản (cú pháp của `convertTextToExample`, gồm thẻ dạng câu và "Giải thích:").
+ *
+ * @param charEnd ký tự xuống dòng ("\n" cho ô soạn thảo, "<br>" khi render HTML)
+ * @param num     chỉ lấy `num` câu đầu (của phần đầu tiên); null = toàn bộ
+ */
 const convertExampleToText = (
   partQuestions: PartQuestion[],
   charEnd: string = "\n",
@@ -9,33 +20,16 @@ const convertExampleToText = (
   partQuestions.some((part) => {
     result += "'" + part.name + charEnd;
     part.questions.some((question, index) => {
-      if (question.img && question.img.length > 0) {
-        result +=
-          (index === 0 ? "" : charEnd) +
-          question.name +
-          `<img src="https://pesthubt.s3-ap-southeast-1.amazonaws.com${question.img[0].url}" alt="">`.replace(
-            "m//",
-            "m/",
-          ) +
-          charEnd;
-      } else {
-        result += (index === 0 ? "" : charEnd) + question.name + charEnd;
-      }
-      question.answers.forEach((answer) => {
-        // if (answer.is_correct) {
-        //     result += (answer.is_correct ? '*' : '') + answer.option + charEnd;
-        // }
-        result += (answer.is_correct ? "*" : "") + answer.option + charEnd;
-      });
-      if (num !== null && index > num - 2) {
-        return true;
-      } else {
-        return false;
-      }
+      const image = question.img?.[0]?.url
+        ? `<img src="${IMAGE_HOST}/${question.img[0].url.replace(/^\/+/, "")}" alt="">`
+        : "";
+      const lines = questionToLines(question, question.name + image);
+      result += (index === 0 ? "" : charEnd) + lines.join(charEnd) + charEnd;
+      return num !== null && index > num - 2;
     });
-    if (num) return true;
-    return false;
+    return !!num;
   });
   return result;
 };
+
 export default convertExampleToText;

@@ -201,7 +201,7 @@ export default function Input({
           onBlur={validates ? () => validate() : undefined}
           aria-invalid={!!error}
           className={cn(
-            "h-11 w-full rounded-lg border border-solid border-disable bg-surface px-3 text-sm text-text outline-none transition-[border-color,box-shadow] duration-200 placeholder:text-sm placeholder:text-text/40 hover:border-text/30 focus:border-primary focus:ring-3 focus:ring-primary/15",
+            "h-11 w-full rounded-lg border border-solid border-disable bg-surface px-3 text-sm text-text outline-none transition-[border-color,box-shadow] duration-200 placeholder:text-sm placeholder:text-text/40 hover:border-text/30 xsm:text-base xsm:placeholder:text-base focus:border-primary focus:ring-3 focus:ring-primary/15",
             error &&
               "border-[#e5484d] hover:border-[#e5484d] focus:border-[#e5484d] focus:ring-[#e5484d]/15",
             className,

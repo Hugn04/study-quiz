@@ -1,8 +1,9 @@
 "use client";
 
 import { createContext, useState, type ReactNode } from "react";
-import { toast, ToastContainer, type ToastOptions } from "react-toastify";
+import { toast, type ToastOptions } from "react-toastify";
 
+import AppToaster from "@/components/AppToaster";
 import Button from "@/components/Button";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import type { PopupWarningOptions, ToastPromiseReturn } from "@/types/global";
@@ -89,12 +90,12 @@ export function GlobalProvider({ children }: { children: ReactNode }) {
   return (
     <GlobalContext.Provider value={{ showToast, popupWarning, toastPromise }}>
       {children}
-      <ToastContainer draggable />
+      <AppToaster />
       <Dialog open={popup.open} onOpenChange={(open) => !open && close()}>
-        <DialogContent className="w-auto max-w-[90%] gap-4 rounded-[0.3125rem] border-none bg-surface p-4 text-text xsm:w-full">
+        <DialogContent className="w-auto max-w-[90%] gap-4 rounded-[0.3125rem] border-none bg-surface p-4 text-text xsm:max-h-[calc(100dvh-1.5rem)] xsm:w-[calc(100%-1.5rem)] xsm:max-w-none xsm:overflow-y-auto xsm:rounded-xl">
           <DialogTitle className="sr-only">Thông báo</DialogTitle>
-          <div className="pr-6">{popup.message}</div>
-          <div className="flex justify-end">
+          <div className="pr-6 wrap-break-word">{popup.message}</div>
+          <div className="flex justify-end xsm:[&>.app-btn]:h-10 xsm:[&>.app-btn]:flex-1 xsm:[&>.app-btn]:justify-center">
             <Button variant="primary" onClick={() => close(popup.accecpt)}>
               {popup.accecptM}
             </Button>
