@@ -357,7 +357,8 @@ export default function ExamEditor({
           name: p.name.trim() || `Phần ${pi + 1}`,
         })),
         count_question: totalQuestions,
-        image: uploaded?.url || undefined,
+        // "" = đã xoá ảnh (bên sửa đề gửi null để server xoá ảnh cũ).
+        image: uploaded?.url ?? "",
       });
       toastSave.success(isNew ? "Tạo đề thi thành công!" : "Đã lưu đề thi!");
       setOriginal(JSON.stringify({ name, credits, parts }));

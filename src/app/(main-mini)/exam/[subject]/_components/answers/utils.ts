@@ -18,9 +18,11 @@ export const ANSWER_HINT: Record<QuestionType, string> = {
   matching: "Chọn vế phải tương ứng cho từng vế trái, rồi bấm Trả lời.",
 };
 
-/** Màu đúng / sai dùng chung (giống mục lục câu hỏi). */
-export const CORRECT_CLASS = "border-[green] bg-[green] text-white";
-export const WRONG_CLASS = "border-[red] bg-[red] text-white";
+/** Màu đúng / sai dùng chung (nền nhạt + viền đậm, đọc được ở cả 2 theme). */
+export const CORRECT_CLASS =
+  "border-emerald-500 bg-emerald-500/12 text-text hover:bg-emerald-500/12";
+export const WRONG_CLASS =
+  "border-rose-500 bg-rose-500/12 text-text hover:bg-rose-500/12";
 
 export const identity = (n: number) => Array.from({ length: n }, (_, i) => i);
 

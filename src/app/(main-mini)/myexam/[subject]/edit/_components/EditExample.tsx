@@ -65,7 +65,8 @@ export default function EditExample() {
       sector: values.sector,
       credits: values.credits,
       question: values.parts,
-      ...(values.image && { image: values.image }),
+      // null = bỏ ảnh bìa → server xoá ảnh cũ trên Cloudinary.
+      image: values.image || null,
     });
   };
 

@@ -3,6 +3,7 @@
 import {
   faCircleCheck,
   faCircleXmark,
+  faLightbulb,
 } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
@@ -35,27 +36,36 @@ function AnswerByType({ question, onSubmit }: AnswerProps) {
 function Feedback({ question }: { question: Question }) {
   if (!isAnswered(question)) return null;
   const correct = !!question.correct;
+  const explanation = question.explanation?.trim();
   return (
-    <div className="mt-4 flex flex-col gap-2">
-      <span
-        className={cn(
-          "flex w-fit items-center gap-1.5 rounded-full px-3 py-1 text-white",
-          correct ? "bg-[green]" : "bg-[red]",
-        )}
-      >
+    <div
+      className={cn(
+        "mt-5 rounded-xl border border-solid p-4 animate-in fade-in slide-in-from-bottom-1 duration-200",
+        correct
+          ? "border-emerald-500/40 bg-emerald-500/8"
+          : "border-rose-500/40 bg-rose-500/8",
+      )}
+    >
+      <div className="flex items-center gap-2">
         <FontAwesomeIcon
           icon={correct ? faCircleCheck : faCircleXmark}
-          className="text-sm"
+          className={cn(
+            "text-lg",
+            correct ? "text-emerald-500" : "text-rose-500",
+          )}
         />
-        <span className="text-sm font-medium">
-          {correct ? "Chính xác" : "Chưa đúng"}
+        <span className="font-semibold">
+          {correct ? "Chính xác!" : "Chưa đúng"}
         </span>
-      </span>
-      {question.explanation?.trim() && (
-        <div className="rounded-lg bg-theme px-3 py-2">
-          <p className="text-sm font-semibold">Giải thích</p>
-          <p className="mt-1 text-sm wrap-break-word whitespace-pre-line">
-            {question.explanation}
+      </div>
+      {explanation && (
+        <div className="mt-2.5 border-t border-solid border-disable pt-2.5">
+          <p className="flex items-center gap-1.5 text-sm font-semibold text-text/80">
+            <FontAwesomeIcon icon={faLightbulb} className="text-amber-500" />
+            Giải thích
+          </p>
+          <p className="mt-1 text-sm leading-relaxed wrap-break-word whitespace-pre-line">
+            {explanation}
           </p>
         </div>
       )}

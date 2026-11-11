@@ -1,6 +1,6 @@
 "use client";
 
-import { faCheck } from "@fortawesome/free-solid-svg-icons";
+import { faCheck, faXmark } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useState } from "react";
 
@@ -59,7 +59,7 @@ export default function ChoiceAnswers({
       <div
         role="group"
         aria-label="Các lựa chọn"
-        className="flex flex-col gap-1 xsm:gap-2"
+        className="flex flex-col gap-2.5"
       >
         {question.answers.map((answer, index) => {
           const isChosen = chosen.includes(index);
@@ -76,12 +76,12 @@ export default function ChoiceAnswers({
               aria-disabled={answered || undefined}
               onClick={() => handleClick(index)}
               className={cn(
-                "flex w-full cursor-pointer touch-manipulation items-center gap-3 rounded-lg border border-solid border-transparent px-3 py-2 text-left text-text transition-colors xsm:min-h-11 xsm:py-2.5",
-                !answered && "hover:bg-disable",
-                // Mobile: viền nhẹ để thấy rõ vùng bấm của từng lựa chọn
-                !answered && !isChosen && "xsm:border-disable",
-                !answered && isChosen && "border-primary",
+                "group/opt flex w-full cursor-pointer touch-manipulation items-center gap-3 rounded-xl border-2 border-solid border-disable bg-surface px-3.5 py-2.5 text-left text-text transition-[border-color,background-color,transform] duration-150 xsm:min-h-12",
+                !answered &&
+                  "hover:border-primary/60 hover:bg-primary/5 active:scale-[0.995]",
+                !answered && isChosen && "border-primary bg-primary/8",
                 answered && "cursor-default select-text",
+                answered && !isCorrect && !isWrong && "opacity-60",
                 isCorrect && CORRECT_CLASS,
                 isWrong && WRONG_CLASS,
               )}
@@ -89,20 +89,27 @@ export default function ChoiceAnswers({
               <span
                 aria-hidden
                 className={cn(
-                  "flex h-5 w-5 shrink-0 items-center justify-center border-2 border-solid border-current",
-                  multiple ? "rounded" : "rounded-full",
-                  !answered && isChosen && "border-primary text-primary",
+                  "flex h-8 w-8 shrink-0 items-center justify-center bg-theme text-sm font-semibold text-text/70 transition-colors",
+                  multiple ? "rounded-lg" : "rounded-full",
+                  !answered &&
+                    "group-hover/opt:bg-primary/15 group-hover/opt:text-primary",
+                  !answered && isChosen && "bg-primary! text-white!",
+                  isCorrect && "bg-emerald-500 text-white",
+                  isWrong && "bg-rose-500 text-white",
                 )}
               >
-                {isChosen &&
-                  (multiple ? (
-                    <FontAwesomeIcon icon={faCheck} className="text-xs" />
-                  ) : (
-                    <span className="h-2.5 w-2.5 rounded-full bg-current" />
-                  ))}
+                {isCorrect ? (
+                  <FontAwesomeIcon icon={faCheck} className="text-xs" />
+                ) : isWrong ? (
+                  <FontAwesomeIcon icon={faXmark} className="text-xs" />
+                ) : multiple && isChosen ? (
+                  <FontAwesomeIcon icon={faCheck} className="text-xs" />
+                ) : (
+                  String.fromCharCode(65 + index)
+                )}
               </span>
               <span
-                className="w-full min-w-0 py-1 text-base wrap-break-word [&_*]:text-base xsm:[&_img]:h-auto xsm:[&_img]:max-w-full"
+                className="w-full min-w-0 py-0.5 text-base wrap-break-word [&_*]:text-base xsm:[&_img]:h-auto xsm:[&_img]:max-w-full"
                 dangerouslySetInnerHTML={{ __html: answer.option }}
               />
             </button>

@@ -23,12 +23,12 @@ const STATUS = {
   correct: {
     label: "Đúng",
     icon: faCircleCheck,
-    className: "bg-[green]/10 text-[green]",
+    className: "bg-emerald-500/12 text-emerald-600 dark:text-emerald-400",
   },
   wrong: {
     label: "Sai",
     icon: faCircleXmark,
-    className: "bg-[red]/10 text-[red]",
+    className: "bg-rose-500/12 text-rose-600 dark:text-rose-400",
   },
   skipped: {
     label: "Chưa làm",
@@ -52,7 +52,7 @@ function ReviewItem({
   const points = questionPoints(question);
 
   return (
-    <li className="flex min-w-0 flex-col gap-2 rounded-lg border border-solid border-disable p-3 xsm:p-2.5">
+    <li className="flex min-w-0 flex-col gap-2 rounded-xl border border-solid border-disable p-3.5 xsm:p-3">
       <div className="flex flex-wrap items-center gap-2">
         <span className="text-sm font-semibold text-primary">
           Câu {index + 1}
@@ -85,7 +85,9 @@ function ReviewItem({
           <dd
             className={cn(
               "min-w-0 text-sm wrap-break-word [&_*]:text-sm [&_img]:max-h-24 [&_img]:w-auto xsm:[&_img]:max-w-full",
-              question.correct ? "text-[green]" : "text-[red]",
+              question.correct
+                ? "text-emerald-600 dark:text-emerald-400"
+                : "text-rose-600 dark:text-rose-400",
             )}
             dangerouslySetInnerHTML={{ __html: answer }}
           />
@@ -94,7 +96,7 @@ function ReviewItem({
         )}
         <dt className="text-sm text-text/60">Đáp án đúng:</dt>
         <dd
-          className="min-w-0 text-sm font-medium wrap-break-word text-[green] [&_*]:text-sm [&_img]:max-h-24 [&_img]:w-auto xsm:[&_img]:max-w-full"
+          className="min-w-0 text-sm font-medium wrap-break-word text-emerald-600 dark:text-emerald-400 [&_*]:text-sm [&_img]:max-h-24 [&_img]:w-auto xsm:[&_img]:max-w-full"
           dangerouslySetInnerHTML={{ __html: correctAnswerText(question) }}
         />
       </dl>
@@ -119,13 +121,8 @@ export default function ResultReview({
   const [onlyWrong, setOnlyWrong] = useState(false);
 
   return (
-    <div
-      className={cn(
-        "flex flex-col overflow-hidden rounded-lg border border-solid border-black",
-        className,
-      )}
-    >
-      <div className="flex items-center justify-between gap-2 border-b border-solid border-disable px-4 py-2 xsm:px-3 xsm:py-1">
+    <div className={cn("flex flex-col", className)}>
+      <div className="mb-3 flex items-center justify-between gap-2 pr-6">
         <h2 className="text-base font-semibold">Xem lại bài làm</h2>
         <label className="flex shrink-0 cursor-pointer items-center gap-2 xsm:min-h-11">
           <input
@@ -137,7 +134,7 @@ export default function ResultReview({
           <span className="text-sm">Chỉ câu sai</span>
         </label>
       </div>
-      <div className="flex-1 overflow-y-auto p-4 xsm:p-3">
+      <div>
         {partQuestions.map((part, pi) => {
           const items = part.questions
             .map((question, index) => ({ question, index }))

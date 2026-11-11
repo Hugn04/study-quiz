@@ -88,35 +88,59 @@ const contestSlice = createSlice({
         state.result.wrong += 1;
       }
     },
+    /**
+     * Chuyển câu: "next" / "prev" đi xuyên phần (bỏ qua phần rỗng, dừng ở đầu / cuối đề);
+     * số = câu trong phần hiện tại.
+     */
     changeQuestion: (
       state,
       action: PayloadAction<number | "next" | "prev">,
     ) => {
       const type = action.payload;
-      const endPart =
-        state.partQuestions[state.currentPart].questions.length - 1;
-      if (typeof type === "string") {
-        if (type === "next") {
-          if (state.currentQuestion < endPart) {
-            state.currentQuestion += 1;
-          } else if (state.currentPart < state.partQuestions.length - 1) {
-            state.currentPart += 1;
-            state.currentQuestion = 0;
-          }
+      const parts = state.partQuestions;
+      const current = parts[state.currentPart];
+      if (!current) return;
+      if (typeof type === "number") {
+        if (type >= 0 && type < current.questions.length) {
+          state.currentQuestion = type;
         }
-        if (type === "prev") {
-          if (state.currentQuestion <= 0) {
-            state.currentQuestion =
-              state.partQuestions[state.currentPart - 1].questions.length - 1;
-
-            state.currentPart -= 1;
-          } else {
-            state.currentQuestion -= 1;
-          }
-        }
-      } else {
-        state.currentQuestion = type;
+        return;
       }
+      if (type === "next") {
+        if (state.currentQuestion < current.questions.length - 1) {
+          state.currentQuestion += 1;
+          return;
+        }
+        for (let p = state.currentPart + 1; p < parts.length; p++) {
+          if (parts[p].questions.length > 0) {
+            state.currentPart = p;
+            state.currentQuestion = 0;
+            return;
+          }
+        }
+        return;
+      }
+      if (state.currentQuestion > 0) {
+        state.currentQuestion -= 1;
+        return;
+      }
+      for (let p = state.currentPart - 1; p >= 0; p--) {
+        if (parts[p].questions.length > 0) {
+          state.currentPart = p;
+          state.currentQuestion = parts[p].questions.length - 1;
+          return;
+        }
+      }
+    },
+    /** Nhảy tới câu bất kỳ (mục lục gộp mọi phần). */
+    goToQuestion: (
+      state,
+      action: PayloadAction<{ part: number; question: number }>,
+    ) => {
+      const { part, question } = action.payload;
+      if (!state.partQuestions[part]?.questions[question]) return;
+      state.currentPart = part;
+      state.currentQuestion = question;
     },
     changePart: (state, action: PayloadAction<number>) => {
       state.currentPart = action.payload;
@@ -149,6 +173,7 @@ export const {
   setPartQuestions,
   answerQuestion,
   changeQuestion,
+  goToQuestion,
   changePart,
   setEditPartQuestions,
   setCurrentQuestion,

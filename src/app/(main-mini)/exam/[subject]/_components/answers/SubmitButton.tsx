@@ -22,7 +22,7 @@ export default function SubmitButton({
         disable={disabled}
         disabled={disabled}
         onClick={onClick}
-        className="touch-manipulation xsm:h-11 xsm:w-full xsm:justify-center"
+        className="h-10 touch-manipulation px-6 font-semibold xsm:h-12 xsm:w-full xsm:justify-center"
       >
         Trả lời
       </Button>

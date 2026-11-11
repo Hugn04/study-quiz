@@ -57,11 +57,6 @@ export interface DropImageRef {
 
 const MAX_ZOOM = 3;
 
-const getIdFromUrl = (url: string) => {
-  const parts = url.split("/");
-  return parts[parts.length - 1].split(".")[0];
-};
-
 const overlayButtonClass =
   "flex cursor-pointer items-center gap-1.5 rounded-full bg-white/95 px-3 py-1.5 text-[#111827] shadow-sm transition-colors hover:bg-white xsm:h-9 xsm:py-0";
 const deleteButtonClass =
@@ -115,21 +110,21 @@ export default function DropImage({
   };
 
   useImperativeHandle(ref, () => ({
+    /**
+     * Ảnh mới → upload, trả về URL mới; đã xoá ảnh → url rỗng; không đổi → url cũ.
+     * Ảnh cũ do server tự xoá trên Cloudinary khi đề / hồ sơ được lưu với URL mới.
+     */
     async uploadImage() {
+      if (image === url) return { url: url ?? "" };
+      if (!image || !file) return { url: "" };
+      const upload =
+        cropping && cropArea
+          ? await cropImage(image, cropArea, file.name)
+          : file;
       const formData = new FormData();
-      if (image !== url) {
-        if (url) formData.append("id", getIdFromUrl(url));
-        if (image && file) {
-          const upload =
-            cropping && cropArea
-              ? await cropImage(image, cropArea, file.name)
-              : file;
-          formData.append("image", upload);
-        }
-        const { data } = await request.post("images", formData);
-        return data as { url: string };
-      }
-      return { url: url ?? "" };
+      formData.append("image", upload);
+      const { data } = await request.post("images", formData);
+      return data as { url: string };
     },
   }));
 

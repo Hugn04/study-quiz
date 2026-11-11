@@ -95,7 +95,7 @@ export default function PopupStart({
 
   const handleStart = () => {
     const path = ROUTES.conTest(slug);
-    setNavState(path, { isQuestionShuffle, isAnswerShuffle, test: false });
+    setNavState(path, { isQuestionShuffle, isAnswerShuffle });
     router.push(path);
   };
 

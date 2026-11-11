@@ -1,11 +1,9 @@
 "use client";
 
-import Image from "next/image";
-import { useEffect, useState } from "react";
+import Link from "next/link";
+import { useState } from "react";
 
-import Button from "@/components/Button";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
-import IMAGES from "@/configs/images";
 import ROUTES from "@/configs/routes";
 import { cn } from "@/lib/utils";
 import { useAppSelector } from "@/redux/hooks";
@@ -17,28 +15,29 @@ type PopupFinallyProps = {
   partQuestions: PartQuestion[];
   /** Điểm thang 10 (`scoreOf`). */
   score: number;
-  /** Có câu sai để "Làm lại câu sai". */
+  /** Kết quả của vòng ôn câu sai (không tính lượt thi). */
+  retryRound?: boolean;
+  /** Có câu sai / chưa làm để "Làm lại câu sai". */
   canRetryWrong?: boolean;
-  onOpen?: () => void;
-  exampleResult: {
-    id: number;
-    name: string;
-  };
+  examName: string;
   /** Lấy thời gian làm bài (đọc 1 lần lúc popup mở). */
   getTime: () => string;
-  handleRetry?: () => void;
-  handleRetryExample?: () => void;
+  /** Đóng bảng kết quả để xem lại từng câu. */
+  onClose: () => void;
+  handleRetry: () => void;
+  handleRetryWrong: () => void;
 };
 
 const RATE_CLASS = {
-  perfect: "bg-[gold]",
-  good: "bg-[green]",
-  average: "bg-[blue]",
-  poor: "bg-[orange]",
-  bad: "bg-[red]",
+  perfect: "from-amber-400 to-yellow-500",
+  good: "from-emerald-400 to-emerald-600",
+  average: "from-sky-400 to-blue-600",
+  poor: "from-orange-400 to-orange-600",
+  bad: "from-rose-400 to-rose-600",
 } as const;
 
-const mobileAction = "xsm:ml-0! xsm:h-11 xsm:justify-center xsm:px-2";
+const actionBtn =
+  "flex h-11 cursor-pointer touch-manipulation items-center justify-center gap-2 rounded-xl border-none px-5 text-sm font-semibold transition-[filter] hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-40";
 
 const getRate = (score: number) => {
   if (score === 10) {
@@ -77,131 +76,138 @@ const getRate = (score: number) => {
   } as const;
 };
 
+function StatBox({
+  label,
+  value,
+  className,
+}: {
+  label: string;
+  value: string | number;
+  className?: string;
+}) {
+  return (
+    <div className="flex flex-col items-center rounded-xl bg-theme/70 px-2 py-2.5">
+      <span className={cn("text-lg font-bold tabular-nums", className)}>
+        {value}
+      </span>
+      <span className="text-xs text-text/60">{label}</span>
+    </div>
+  );
+}
+
 export default function PopupFinally({
   partQuestions,
   score,
+  retryRound = false,
   canRetryWrong = true,
-  onOpen = () => {},
-  exampleResult,
+  examName,
   getTime,
-  handleRetry = () => {},
-  handleRetryExample = () => {},
+  onClose,
+  handleRetry,
+  handleRetryWrong,
 }: PopupFinallyProps) {
   const numQuestion = useAppSelector((state) => state.contest.numQuestion);
   const result = useAppSelector((state) => state.contest.result);
   const totalPoints = useAppSelector((state) => state.contest.totalPoints);
   const rate = getRate(score);
   const [time] = useState(getTime);
-
-  // Tương đương `onOpen` của reactjs-popup: gọi 1 lần khi popup mở (mount).
-  useEffect(() => {
-    onOpen();
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- chỉ chạy lúc mở popup như bản cũ
-  }, []);
+  const unanswered = Math.max(0, numQuestion - result.correct - result.wrong);
 
   return (
     <Dialog
       open
       onOpenChange={(open) => {
-        if (!open) handleRetry();
+        if (!open) onClose();
       }}
     >
       <DialogContent
         aria-describedby={undefined}
-        className="block h-[90%] w-[90%] max-w-[90%] gap-0 overflow-y-auto overscroll-contain rounded-[0.3125rem] border-[#d7d7d7] bg-surface p-4 text-text shadow-none sm:max-w-[90%] sm:rounded-[0.3125rem] xsm:h-auto xsm:max-h-[calc(100dvh-2rem)] xsm:w-[calc(100%-1.5rem)] xsm:max-w-[calc(100%-1.5rem)] xsm:rounded-xl xsm:p-3 xsm:pb-[calc(0.75rem+env(safe-area-inset-bottom))] [&>button:last-child]:hidden"
+        className="flex max-h-[90dvh] w-[64rem] max-w-[92%] flex-col gap-0 overflow-hidden rounded-2xl border-disable bg-surface p-0 text-text sm:max-w-[92%] sm:rounded-2xl xsm:max-h-[calc(100dvh-1.5rem)] xsm:w-[calc(100%-1.5rem)] xsm:max-w-[calc(100%-1.5rem)]"
       >
-        <div className="bg-surface text-text">
-          <DialogTitle asChild>
-            <div className="text-center leading-normal font-normal tracking-normal">
-              <h1 className="text-[1.625rem] font-medium xsm:text-xl">
-                KẾT QUẢ LÀM BÀI THI
-              </h1>
-              <h1 className="text-[1.625rem] font-medium wrap-break-word xsm:text-lg">
-                {exampleResult.name}
-              </h1>
-            </div>
-          </DialogTitle>
-          <div className="mt-4 flex xsm:flex-col">
-            <div className="flex-4 border-r border-solid border-black xsm:border-none">
-              <div className="w-full text-center">
-                <div className="text-center text-[1.625rem] font-semibold xsm:text-xl">
-                  Chúc mừng
-                </div>
-                <Image
-                  src={IMAGES.finallyGif}
-                  alt="Chúc mừng"
-                  width={600}
-                  height={600}
-                  unoptimized
-                  className="mx-auto h-auto w-[60%] xsm:w-[40%]"
-                />
-                <div>Bạn đã hoàn thành phần thi</div>
-              </div>
-              <div className="flex flex-col items-center">
-                <div className="mt-2 text-[1.75rem] font-bold">
-                  {score} điểm
-                </div>
-
-                <div className="mt-2 flex items-center">
-                  Xếp loại:
-                  <div
-                    className={cn(
-                      "ml-2 block h-[1.875rem] rounded-lg px-2 text-center leading-[1.875rem] text-white",
-                      RATE_CLASS[rate.type],
-                    )}
-                  >
-                    {rate.title}
-                  </div>
-                </div>
-                <div className="p-2 text-center">{rate.advice}</div>
-                <div className="mt-2 flex w-full flex-wrap justify-around gap-2">
-                  <div>
-                    Số câu đúng: {result.correct}/{numQuestion}
-                  </div>
-                  {totalPoints !== numQuestion && (
-                    <div>
-                      Điểm đạt: {result.earned}/{totalPoints}
-                    </div>
-                  )}
-                  <div>Thời gian làm bài: {time}</div>
-                </div>
-              </div>
-            </div>
-            <ResultReview
-              partQuestions={partQuestions}
-              className="ml-2 h-[31.25rem] flex-7 xsm:mt-4 xsm:ml-0 xsm:h-auto"
-            />
-          </div>
-          {/* Mobile: lưới 2 cột, nút cao ≥ 44px; "Thoát" chiếm cả hàng */}
-          <div className="mt-4 flex flex-wrap justify-end gap-y-2 xsm:grid xsm:grid-cols-2 xsm:gap-2">
-            <Button
-              variant="primary"
-              onClick={handleRetryExample}
-              disable={!canRetryWrong}
-              disabled={!canRetryWrong}
-              title={canRetryWrong ? undefined : "Không có câu sai để làm lại"}
-              className={mobileAction}
-            >
-              Làm lại câu sai
-            </Button>
-            <Button
-              variant="primary"
-              onClick={handleRetry}
-              className={mobileAction}
-            >
-              Làm lại bài thi
-            </Button>
-            <Button
-              variant="primary"
-              to={ROUTES.exam}
+        <div className="flex min-h-0 flex-1 overflow-y-auto overscroll-contain xsm:flex-col">
+          {/* Tổng kết */}
+          <div className="flex w-[22rem] shrink-0 flex-col items-center border-r border-solid border-disable p-6 text-center xsm:w-full xsm:border-r-0 xsm:border-b xsm:p-5">
+            <DialogTitle className="text-xs font-semibold tracking-wider text-text/50 uppercase">
+              {retryRound ? "Kết quả ôn câu sai" : "Kết quả bài thi"}
+            </DialogTitle>
+            <p className="mt-1 line-clamp-2 font-semibold wrap-break-word">
+              {examName}
+            </p>
+            <div
               className={cn(
-                mobileAction,
-                "bg-[red] hover:bg-[red] xsm:col-span-2",
+                "mt-5 flex h-32 w-32 flex-col items-center justify-center rounded-full bg-linear-to-br text-white shadow-lg",
+                RATE_CLASS[rate.type],
               )}
             >
-              Thoát
-            </Button>
+              <span className="text-4xl leading-none font-bold tabular-nums">
+                {score}
+              </span>
+              <span className="mt-1 text-xs opacity-90">/ 10 điểm</span>
+            </div>
+            <span className="mt-3 text-lg font-bold">{rate.title}</span>
+            <p className="mt-1 text-sm text-text/70">{rate.advice}</p>
+            <div className="mt-5 grid w-full grid-cols-2 gap-2">
+              <StatBox
+                label="Đúng"
+                value={`${result.correct}/${numQuestion}`}
+                className="text-emerald-600 dark:text-emerald-400"
+              />
+              <StatBox
+                label="Sai"
+                value={result.wrong}
+                className="text-rose-600 dark:text-rose-400"
+              />
+              {unanswered > 0 && (
+                <StatBox label="Chưa làm" value={unanswered} />
+              )}
+              {totalPoints !== numQuestion && (
+                <StatBox
+                  label="Điểm đạt"
+                  value={`${result.earned}/${totalPoints}`}
+                />
+              )}
+              <StatBox label="Thời gian" value={time} />
+            </div>
           </div>
+          {/* Xem lại từng câu */}
+          <ResultReview
+            partQuestions={partQuestions}
+            className="min-w-0 flex-1 p-5 xsm:p-4"
+          />
+        </div>
+        <div className="flex flex-wrap items-center justify-end gap-2 border-t border-solid border-disable p-4 xsm:grid xsm:grid-cols-2">
+          <Link
+            href={ROUTES.exam}
+            className={cn(
+              actionBtn,
+              "mr-auto bg-transparent text-text/70 hover:bg-theme xsm:order-last xsm:col-span-2 xsm:mr-0",
+            )}
+          >
+            Thoát
+          </Link>
+          <button
+            type="button"
+            onClick={onClose}
+            className={cn(actionBtn, "bg-theme text-text xsm:col-span-2")}
+          >
+            Xem lại bài
+          </button>
+          <button
+            type="button"
+            onClick={handleRetryWrong}
+            disabled={!canRetryWrong}
+            title={canRetryWrong ? undefined : "Không có câu sai để làm lại"}
+            className={cn(actionBtn, "bg-primary/12 text-primary")}
+          >
+            Làm lại câu sai
+          </button>
+          <button
+            type="button"
+            onClick={handleRetry}
+            className={cn(actionBtn, "bg-primary text-white")}
+          >
+            Làm lại từ đầu
+          </button>
         </div>
       </DialogContent>
     </Dialog>

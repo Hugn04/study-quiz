@@ -486,3 +486,61 @@ html[data-exam-focus] [data-app-header] {
     font-size: 0.875rem;
   }
 }
+
+/* ---------------------------------------------------------------------------
+ * Animation trang chủ: animate-float / float-slow / shimmer / drift.
+ * Tắt khi người dùng bật "giảm chuyển động" (prefers-reduced-motion).
+ * ------------------------------------------------------------------------- */
+@theme {
+  --animate-float: float 6s ease-in-out infinite;
+  --animate-float-slow: float 8s ease-in-out infinite;
+  --animate-shimmer: shimmer 6s linear infinite;
+  --animate-drift: drift 14s ease-in-out infinite;
+  --animate-wiggle: wiggle 0.5s ease-in-out;
+
+  @keyframes float {
+    0%,
+    100% {
+      translate: 0 0;
+    }
+    50% {
+      translate: 0 -0.9rem;
+    }
+  }
+  @keyframes shimmer {
+    to {
+      background-position: 200% center;
+    }
+  }
+  @keyframes drift {
+    0%,
+    100% {
+      transform: translate(0, 0) scale(1);
+    }
+    50% {
+      transform: translate(-2rem, 1.5rem) scale(1.12);
+    }
+  }
+  @keyframes wiggle {
+    0%,
+    100% {
+      rotate: 0deg;
+    }
+    25% {
+      rotate: -10deg;
+    }
+    75% {
+      rotate: 10deg;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .motion-safe-only,
+  .animate-float,
+  .animate-float-slow,
+  .animate-shimmer,
+  .animate-drift {
+    animation: none !important;
+  }
+}

@@ -28,11 +28,15 @@ type TimeProps = {
   ref?: Ref<TimeRef>;
 };
 
-const getTimeBySec = (seconds: number) => ({
-  hours: Math.floor(seconds / 3600),
-  minutes: Math.floor((seconds % 3600) / 60),
-  seconds: seconds % 60,
-});
+const pad = (n: number) => String(n).padStart(2, "0");
+
+/** 75 → "01:15", 3725 → "1:02:05". */
+export const formatDuration = (total: number) => {
+  const s = Math.max(0, Math.floor(total));
+  const hours = Math.floor(s / 3600);
+  const mmss = `${pad(Math.floor((s % 3600) / 60))}:${pad(s % 60)}`;
+  return hours > 0 ? `${hours}:${mmss}` : mmss;
+};
 
 /**
  * Đồng hồ đếm lên / đếm ngược. Interval do effect quản lý theo `running`
@@ -81,18 +85,14 @@ export default function Time({
       setRunning(true);
     },
     getTime() {
-      const t = getTimeBySec(countDown ? time - seconds : seconds);
-      return `${t.hours}:${t.minutes}:${t.seconds}`;
+      return formatDuration(countDown ? time - seconds : seconds);
     },
   }));
 
-  const clock = getTimeBySec(seconds);
   return (
-    <div className={cn("flex", className)}>
+    <div className={cn("flex items-center", className)}>
       {children}
-      <time className="px-2">
-        {clock.hours} : {clock.minutes} : {clock.seconds}
-      </time>
+      <time className="tabular-nums">{formatDuration(seconds)}</time>
     </div>
   );
 }

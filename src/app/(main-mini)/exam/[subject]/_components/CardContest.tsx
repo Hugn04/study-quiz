@@ -1,9 +1,6 @@
 "use client";
 
-import {
-  faCircleArrowLeft,
-  faCircleArrowRight,
-} from "@fortawesome/free-solid-svg-icons";
+import { faArrowLeft, faArrowRight } from "@fortawesome/free-solid-svg-icons";
 import { useEffect, useRef } from "react";
 
 import Button from "@/components/Button";
@@ -11,13 +8,20 @@ import { cn } from "@/lib/utils";
 import { useAppDispatch, useAppSelector } from "@/redux/hooks";
 import { answerQuestion, changeQuestion } from "@/redux/slices/contestSlice";
 import type { QuestionResponse } from "@/types/exam";
-import { questionPoints, questionType, typeInfo } from "@/utils/questionTypes";
+import {
+  correctAnswerText,
+  questionPoints,
+  questionType,
+  typeInfo,
+} from "@/utils/questionTypes";
 
 import QuestionAnswer from "./answers/QuestionAnswer";
 import { ANSWER_HINT, isAnswered } from "./answers/utils";
 
 type CardContestProps = {
   className?: string;
+  /** Đã nộp bài: câu chưa làm không trả lời được nữa, chỉ xem đáp án. */
+  locked?: boolean;
 };
 
 /** Phím mũi tên không chuyển câu khi đang gõ / chọn trong ô nhập. */
@@ -25,7 +29,7 @@ const isTypingTarget = (target: EventTarget | null) =>
   target instanceof HTMLElement &&
   !!target.closest("input, textarea, select, [contenteditable='true']");
 
-export default function CardContest({ className }: CardContestProps) {
+export default function CardContest({ className, locked }: CardContestProps) {
   const dispatch = useAppDispatch();
   const timeSkipQuestion = useAppSelector(
     (state) => state.contest.timeSkipQuestion,
@@ -56,8 +60,9 @@ export default function CardContest({ className }: CardContestProps) {
   };
 
   const handleSubmit = (response: QuestionResponse) => {
-    if (!question || isAnswered(question)) return;
+    if (!question || isAnswered(question) || locked) return;
     dispatch(answerQuestion(response));
+    // Tự chuyển câu sau khi trả lời (cả đúng lẫn sai), trừ khi người làm đã tự chuyển.
     if (timeSkipQuestion && !isLast) {
       const answeredAt = position;
       clearTimeout(skipTimer.current);
@@ -87,9 +92,14 @@ export default function CardContest({ className }: CardContestProps) {
     };
   }, [isFirst, isLast, dispatch]);
 
+  const card = cn(
+    "w-full rounded-2xl border border-solid border-disable bg-surface p-6 text-text shadow-app xsm:rounded-xl xsm:p-4",
+    className,
+  );
+
   if (!question) {
     return (
-      <div className={cn("h-auto w-[43.75rem] xsm:w-full", className)}>
+      <div className={card}>
         <p className="py-6 text-center text-sm text-text/60">
           Đề thi chưa có câu hỏi.
         </p>
@@ -99,11 +109,18 @@ export default function CardContest({ className }: CardContestProps) {
 
   const type = questionType(question);
   const points = questionPoints(question);
+  const part = partQuestions[curentPart];
+  const answered = isAnswered(question);
 
   return (
-    <div className={cn("h-auto w-[43.75rem] xsm:w-full", className)}>
-      <div className="flex flex-wrap items-center gap-2 px-4 xsm:p-0">
-        <span className="text-sm">Câu {currentQuestion + 1}</span>
+    <div className={card}>
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="text-lg font-bold xsm:text-base">
+          Câu {currentQuestion + 1}
+          <span className="text-sm font-normal text-text/50">
+            /{part?.questions.length ?? 0}
+          </span>
+        </span>
         <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-medium text-primary">
           {typeInfo(type).label}
         </span>
@@ -112,44 +129,81 @@ export default function CardContest({ className }: CardContestProps) {
             {points} điểm
           </span>
         )}
+        {partQuestions.length > 1 && part?.name && (
+          <span
+            className="ml-auto max-w-[45%] truncate text-xs text-text/50 xsm:ml-0 xsm:max-w-full"
+            title={part.name}
+          >
+            {part.name}
+          </span>
+        )}
       </div>
-      <div className="p-4 xsm:px-0 xsm:py-2.5 [&_img]:w-full">
+
+      {/* key đổi theo câu → hiệu ứng vào + remount khối trả lời (reset lựa chọn tạm) */}
+      <div
+        key={position}
+        className="animate-in duration-200 fade-in slide-in-from-right-2"
+      >
         {/* Nội dung HTML của đề: mobile ép xuống dòng, bảng / code cuộn ngang riêng */}
         <div
-          className="wrap-break-word xsm:[&_img]:h-auto xsm:[&_img]:max-w-full xsm:[&_pre]:overflow-x-auto xsm:[&_table]:block xsm:[&_table]:max-w-full xsm:[&_table]:overflow-x-auto"
+          className="mt-4 text-lg leading-relaxed font-medium wrap-break-word xsm:text-base [&_img]:mx-auto [&_img]:my-2 [&_img]:h-auto [&_img]:max-w-full [&_img]:rounded-lg xsm:[&_pre]:overflow-x-auto xsm:[&_table]:block xsm:[&_table]:max-w-full xsm:[&_table]:overflow-x-auto"
           dangerouslySetInnerHTML={{ __html: question.name }}
         ></div>
-        {!isAnswered(question) && (
-          <p className="mt-2 text-xs text-text/60 xsm:text-sm">
+        {!answered && !locked && (
+          <p className="mt-2 text-xs text-text/50 xsm:text-sm">
             {ANSWER_HINT[type]}
           </p>
         )}
-        <hr className="my-4" />
-        {/* key đổi theo câu → remount khối trả lời (reset lựa chọn tạm) mỗi khi chuyển câu */}
-        <QuestionAnswer
-          key={position}
-          question={question}
-          onSubmit={handleSubmit}
-        />
+        <div className="mt-5">
+          {locked && !answered ? (
+            <div className="rounded-xl border border-dashed border-disable bg-theme/50 p-4">
+              <p className="text-sm font-semibold text-text/70">
+                Bạn chưa làm câu này trước khi nộp bài.
+              </p>
+              <p className="mt-2 text-sm">
+                Đáp án đúng:{" "}
+                <span
+                  className="font-semibold text-emerald-600 dark:text-emerald-400"
+                  dangerouslySetInnerHTML={{
+                    __html: correctAnswerText(question),
+                  }}
+                />
+              </p>
+              {question.explanation?.trim() && (
+                <p className="mt-2 text-sm whitespace-pre-line text-text/80">
+                  {question.explanation}
+                </p>
+              )}
+            </div>
+          ) : (
+            <QuestionAnswer question={question} onSubmit={handleSubmit} />
+          )}
+        </div>
       </div>
-      <div className="flex justify-between px-4 py-2 xsm:px-0">
+
+      <div className="mt-6 flex items-center justify-between border-t border-solid border-disable pt-4 xsm:hidden">
         <Button
           onClick={() => handleChangeQuestion("prev")}
           disable={isFirst}
-          variant="primary"
-          leftIcon={faCircleArrowLeft}
-          className="touch-manipulation xsm:h-11"
+          disabled={isFirst}
+          variant="outline"
+          leftIcon={faArrowLeft}
+          className={cn("h-10", isFirst && "opacity-40")}
         >
-          Trước
+          Câu trước
         </Button>
+        <span className="text-xs text-text/40">
+          Dùng phím ← → để chuyển câu
+        </span>
         <Button
           onClick={() => handleChangeQuestion("next")}
           disable={isLast}
+          disabled={isLast}
           variant="primary"
-          rightIcon={faCircleArrowRight}
-          className="touch-manipulation xsm:h-11"
+          rightIcon={faArrowRight}
+          className={cn("h-10", isLast && "opacity-40")}
         >
-          Sau
+          Câu sau
         </Button>
       </div>
     </div>

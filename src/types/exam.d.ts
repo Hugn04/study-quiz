@@ -115,3 +115,18 @@ export interface Answer {
   /** matching: { match: vế phải đúng }. */
   meta?: { match?: string } | null;
 }
+
+/** Đề nổi bật (GET examples/trending): số lượt thi trong tháng hiện tại. */
+export interface TrendingExample extends Example {
+  month_attempts: number;
+}
+
+/** Số liệu trang chủ (GET stats). */
+export interface SiteStats {
+  examples: number;
+  questions: number;
+  attempts: number;
+  users: number;
+  month_attempts: number;
+  sectors: { slug: string; name: string; examples_count: number }[];
+}
