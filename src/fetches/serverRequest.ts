@@ -28,7 +28,7 @@ export async function serverGet<T>(
     if (value !== undefined && value !== null) search.set(key, String(value));
   });
   const qs = search.toString();
-  const url = `${ENV.API_URL}${path.replace(/^\//, "")}${qs ? `?${qs}` : ""}`;
+  const url = `${ENV.API_URL}/${path.replace(/^\//, "")}${qs ? `?${qs}` : ""}`;
 
   try {
     const res = await fetch(url, {

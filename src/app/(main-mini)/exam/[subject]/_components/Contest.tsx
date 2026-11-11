@@ -249,7 +249,7 @@ export default function Contest() {
     if (beacon) {
       // text/plain → không cần preflight CORS; sendBeacon gửi kèm cookie đăng nhập.
       navigator.sendBeacon(
-        `${ENV.API_URL}${path}`,
+        `${ENV.API_URL}/${path}`,
         new Blob([JSON.stringify(payload)], { type: "text/plain" }),
       );
     } else {
