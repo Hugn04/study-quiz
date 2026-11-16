@@ -1,16 +1,7 @@
 import { cache } from "react";
 
 import { serverGet } from "@/fetches/serverRequest";
-import type { UserProfile } from "@/types/auth";
-import type {
-  Contest,
-  MyScore,
-  Pagegination,
-  Score,
-  Sector,
-} from "@/types/exam";
-import { toApiParams, type ExamQuery } from "@/utils/examFilter";
-import profilePath from "@/utils/profilePath";
+import type { ExamPreview, MyScore, Score } from "@/types/exam";
 
 /** `examples` công khai; 2 loại còn lại là của người dùng đang đăng nhập. */
 export type ExamListUrl =
@@ -18,35 +9,22 @@ export type ExamListUrl =
   | "users/me/examples"
   | "users/me/favorites";
 
-/** Danh sách đề (có lọc + trang). */
-export function getExamList(url: ExamListUrl, query: ExamQuery, page: string) {
-  return serverGet<Pagegination>(url, { ...toApiParams(query), page });
-}
-
-export function getSectors() {
-  return serverGet<Sector[]>("sectors");
-}
-
 /**
- * Dữ liệu trang xem trước đề. Bọc `cache` để `generateMetadata` và page dùng chung
+ * Dữ liệu trang xem trước đề (API công khai: khách + Google xem được; đã đăng nhập thì có
+ * thêm điểm của tôi / trạng thái thích). Bọc `cache` để `generateMetadata` và page dùng chung
  * 1 lần gọi trong cùng request.
  */
 export const getExamPreview = cache(async (subject: string) => {
-  const [scoreRes, contest] = await Promise.all([
+  const [scoreRes, exam] = await Promise.all([
     serverGet<{ scores: Score[]; user_score: MyScore | null }>(
       `examples/${subject}/leaderboard`,
     ),
-    serverGet<Contest>(`examples/${subject}`),
+    serverGet<ExamPreview>(`examples/${subject}/preview`),
   ]);
-  if (!scoreRes || !contest) return null;
+  if (!exam) return null;
   return {
-    scores: scoreRes.scores,
-    myScore: scoreRes.user_score,
-    contest,
+    scores: scoreRes?.scores ?? [],
+    myScore: scoreRes?.user_score ?? null,
+    exam,
   };
 });
-
-/** `emailParam` dạng `@name!id` hoặc `@this` (đã decode). */
-export const getProfile = cache(async (emailParam: string) =>
-  serverGet<UserProfile>(profilePath(emailParam)),
-);

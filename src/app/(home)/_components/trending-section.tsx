@@ -1,17 +1,19 @@
 import {
   faCircleQuestion,
   faFire,
+  faThumbtack,
   faUserPen,
 } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import Image from "next/image";
 import Link from "next/link";
 
+import FallbackImage from "@/components/FallbackImage";
 import Reveal from "@/components/Reveal";
-import IMAGES from "@/configs/images";
 import ROUTES from "@/configs/routes";
 import { cn } from "@/lib/utils";
 import { getTrending } from "@/services/home";
+import { getSiteSettings } from "@/services/settings";
+import { resolveSiteImages } from "@/configs/siteImages";
 import type { TrendingExample } from "@/types/exam";
 
 import SectionHeader, { HomeSection, LoadError } from "./section-header";
@@ -28,8 +30,11 @@ function TrendingCard({
   example,
   rank,
   featured,
+  defaultCard,
 }: {
   example: TrendingExample;
+  /** Ảnh đề mặc định (cấu hình giao diện). */
+  defaultCard: string;
   rank: number;
   featured?: boolean;
 }) {
@@ -48,13 +53,13 @@ function TrendingCard({
           featured && "aspect-auto flex-1 xsm:aspect-video xsm:flex-none",
         )}
       >
-        <Image
-          src={example.image || IMAGES.defaultCard}
+        <FallbackImage
           alt={example.name}
           fill
           sizes="(max-width: 640px) 80vw, 40vw"
-          unoptimized={!!example.image}
           className="object-cover transition-transform duration-500 group-hover:scale-105"
+          src={example.image}
+          fallback={defaultCard}
         />
         <div className="absolute inset-0 bg-linear-to-t from-black/55 via-transparent to-transparent" />
         {/* Vệt sáng lướt qua ảnh khi hover */}
@@ -76,6 +81,12 @@ function TrendingCard({
           )}
           <span className="relative text-sm font-bold">#{rank}</span>
         </span>
+        {example.pinned && (
+          <span className="absolute top-3 right-3 flex items-center gap-1 rounded-full bg-primary px-2.5 py-1 text-xs font-semibold text-white shadow-lg">
+            <FontAwesomeIcon icon={faThumbtack} className="text-[0.625rem]" />
+            <span className="text-xs">Đề chọn lọc</span>
+          </span>
+        )}
         <span className="absolute bottom-3 left-3 flex items-center gap-1.5 rounded-full bg-black/55 px-2.5 py-1 text-xs font-semibold text-white backdrop-blur-sm">
           <FontAwesomeIcon
             icon={hot ? faFire : faUserPen}
@@ -114,7 +125,11 @@ function TrendingCard({
 
 /** Đề được thi nhiều nhất từ đầu tháng (thiếu thì bù bằng đề phổ biến nhất). */
 export default async function TrendingSection() {
-  const res = await getTrending(5);
+  const [res, settings] = await Promise.all([
+    getTrending(5),
+    getSiteSettings(),
+  ]);
+  const { defaultCard } = resolveSiteImages(settings);
   const items = res?.data ?? [];
   if (res && items.length === 0) return null; // chưa có đề nào
   const month = Number(res?.month.split("-")[1]) || undefined;
@@ -143,7 +158,12 @@ export default async function TrendingSection() {
               "xsm:w-[78vw] xsm:shrink-0 xsm:translate-0! xsm:snap-start",
             )}
           >
-            <TrendingCard example={example} rank={i + 1} featured={i === 0} />
+            <TrendingCard
+              example={example}
+              rank={i + 1}
+              featured={i === 0}
+              defaultCard={defaultCard}
+            />
           </Reveal>
         ))}
       </div>

@@ -10,12 +10,14 @@ export interface GoogleLoginInfo {
 
 export interface User {
   id: number;
-  /** Định danh trên URL: /profile/@<slug> */
-  slug: string;
+  /** Định danh công khai trên URL: /profile/<uuid> */
+  uuid: string;
   name: string;
   email: string;
   role: string;
   avatar: string;
+  /** false = bị quản lý chặn tạo đề thi mới. */
+  can_create_exams?: boolean;
 }
 export interface UserLogin {
   user: User;
@@ -39,4 +41,6 @@ export interface AuthContextType {
   login: (info: LoginInfo | GoogleLoginInfo) => Promise<boolean>;
   logout: () => Promise<void>;
   auth: (redirect?: boolean) => Promise<boolean>;
+  /** Lý do phiên vừa kết thúc ngoài ý muốn (để không hiện thêm toast "phải đăng nhập"). */
+  endedReason: "banned" | null;
 }

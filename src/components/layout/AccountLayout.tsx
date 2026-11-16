@@ -7,10 +7,11 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
 
+import { useSiteSettings } from "@/hooks/useSiteSettings";
 import ENV from "@/configs/env";
-import IMAGES from "@/configs/images";
 import ROUTES from "@/configs/routes";
 import { useAuth } from "@/hooks/useAuth";
+import safeNext from "@/utils/safeNext";
 
 const FEATURES = [
   "Kho đề thi trắc nghiệm phân theo từng ngành",
@@ -20,19 +21,21 @@ const FEATURES = [
 
 /**
  * Layout trang tài khoản (đăng nhập, đăng ký, xác thực, đổi mật khẩu).
- * Đã đăng nhập mà vào trang khác "Đổi mật khẩu" → về trang chủ.
+ * Đã đăng nhập mà vào trang khác "Đổi mật khẩu" → về `?next=` (nếu có) hoặc trang chủ.
  *
  * Mỗi khối con trực tiếp `div` của `children` được đệm `px-4 pt-4`
  * (thay cho `.content > div` bản cũ).
  */
 export default function AccountLayout({ children }: { children: ReactNode }) {
+  const { images: siteImages } = useSiteSettings();
   const { user } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
 
   useEffect(() => {
     if (user && pathname !== ROUTES.changePassword) {
-      router.push(ROUTES.home);
+      // Đã đăng nhập → về trang đang dở (?next=, vd đề vừa bấm "Bắt đầu thi") hoặc trang chủ.
+      router.replace(safeNext() ?? ROUTES.home);
     }
   }, [pathname, router, user]);
 
@@ -56,7 +59,7 @@ export default function AccountLayout({ children }: { children: ReactNode }) {
           >
             <Image
               className="h-12 w-12 xsm:h-10 xsm:w-10"
-              src={IMAGES.logo}
+              src={siteImages.logo}
               alt="logo"
               width={96}
               height={96}
@@ -67,10 +70,10 @@ export default function AccountLayout({ children }: { children: ReactNode }) {
             </span>
           </Link>
 
-          <h1 className="text-[2.5rem] leading-[1.2] font-bold tracking-tight xsm:text-xl xsm:leading-snug xsm:font-semibold">
+          <p className="text-[2.5rem] leading-[1.2] font-bold tracking-tight xsm:text-xl xsm:leading-snug xsm:font-semibold">
             Ôn thi trắc nghiệm <span className="text-primary">hiệu quả</span>,
             đạt điểm số cao.
-          </h1>
+          </p>
 
           <p className="text-base leading-relaxed text-text/70 xsm:hidden">
             Luyện đề mọi lúc mọi nơi, theo dõi tiến độ và cùng bạn bè chinh phục

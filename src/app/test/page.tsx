@@ -8,5 +8,10 @@ export const metadata: Metadata = {
 };
 
 export default function Page() {
-  return <InfiniteScrollTest />;
+  return (
+    <>
+      <h1 className="sr-only">Test</h1>
+      <InfiniteScrollTest />
+    </>
+  );
 }

@@ -3,9 +3,9 @@
 import type { ReactNode } from "react";
 
 import Avatar from "@/components/Avatar";
-import IMAGES from "@/configs/images";
 import { cn } from "@/lib/utils";
 import type { User } from "@/types/auth";
+import { hasAvatarFrame } from "@/utils/roleController";
 
 type ItemRankProps = {
   rank: number;
@@ -50,7 +50,7 @@ export default function ItemRank({
       <Avatar
         url={userInfo.avatar}
         size={36}
-        frameUrl={userInfo.role === "admin" ? IMAGES.frame : ""}
+        framed={hasAvatarFrame(userInfo.role)}
       />
       <div className="min-w-0 flex-1 truncate text-sm font-medium [&_*]:text-sm">
         {children}

@@ -18,6 +18,28 @@ const nextConfig: NextConfig = {
     ],
   },
   reactStrictMode: true,
+  // Dev: cho mở app qua 127.0.0.1 (giả lập frontend khác tên miền với API localhost).
+  allowedDevOrigins: ["127.0.0.1"],
+  /*
+   * Proxy API qua chính tên miền frontend: trình duyệt gọi `/api/...`, Next chuyển tiếp
+   * tới Laravel (NEXT_PUBLIC_API_URL). Cookie đăng nhập `token` do Laravel set đi qua proxy
+   * nên thuộc tên miền frontend (first-party, SameSite=Lax) → frontend và backend deploy
+   * khác tên miền vẫn giữ đăng nhập (không dính chặn cookie bên thứ ba / CORS).
+   */
+  // Link trang cá nhân cũ có `@` (/profile/@<uuid>, /profile/@this) → dạng mới không `@`.
+  async redirects() {
+    return [
+      {
+        source: "/profile/@:id",
+        destination: "/profile/:id",
+        permanent: true,
+      },
+    ];
+  },
+  async rewrites() {
+    const api = (process.env.NEXT_PUBLIC_API_URL ?? "").replace(/\/+$/, "");
+    return api ? [{ source: "/api/:path*", destination: `${api}/:path*` }] : [];
+  },
   poweredByHeader: false,
   async headers() {
     return [

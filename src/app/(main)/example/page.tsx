@@ -1,15 +1,16 @@
 import type { Metadata } from "next";
 
+import { pageMetadata } from "@/configs/seo";
+
 import ExamList from "@/components/ExamList";
 
-export const metadata: Metadata = {
-  title: "Đề thi",
-};
+export const metadata: Metadata = pageMetadata({
+  title: "Đề thi trắc nghiệm theo ngành",
+  description:
+    "Danh sách đề thi trắc nghiệm của sinh viên HUBT: lọc theo ngành, số câu, độ phổ biến. Làm thử online miễn phí, chấm điểm và giải thích đáp án ngay.",
+  path: "/example",
+});
 
-export default function Page({
-  searchParams,
-}: {
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
-}) {
-  return <ExamList url="examples" searchParams={searchParams} />;
+export default function Page() {
+  return <ExamList url="examples" title="Đề thi trắc nghiệm theo ngành" />;
 }

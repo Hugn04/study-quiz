@@ -7,6 +7,7 @@ import {
   faClipboardQuestion,
   faHeart,
   faHome,
+  faUserShield,
 } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import Link from "next/link";
@@ -14,7 +15,9 @@ import { usePathname } from "next/navigation";
 import { Suspense, useEffect } from "react";
 
 import ROUTES from "@/configs/routes";
+import { useAuth } from "@/hooks/useAuth";
 import { cn } from "@/lib/utils";
+import { isStaff } from "@/utils/roleController";
 
 type SideBarItem = { title: string; icon: IconDefinition; to: string };
 
@@ -24,6 +27,13 @@ const MENUS: SideBarItem[] = [
   { title: "Đề thi của tôi", icon: faCircleQuestion, to: ROUTES.myExam },
   { title: "Đề thi yêu thích", icon: faHeart, to: ROUTES.favorite },
 ];
+
+/** Chỉ quản trị viên / quản lý thấy. */
+const ADMIN_MENU: SideBarItem = {
+  title: "Trang quản trị",
+  icon: faUserShield,
+  to: ROUTES.admin,
+};
 
 const SCHOOL_URL = "https://hubt.edu.vn/";
 
@@ -55,6 +65,8 @@ function SideBarView({
   pathname,
 }: SideBarProps & { pathname: string | null }) {
   const hide = sideBarMini && !stateSideBar;
+  const { user } = useAuth();
+  const menus = isStaff(user?.role) ? [...MENUS, ADMIN_MENU] : MENUS;
 
   useEffect(() => {
     if (!stateSideBar || !onClose) return;
@@ -117,7 +129,7 @@ function SideBarView({
           )}
         >
           <nav className="flex flex-col gap-1 xsm:overflow-y-auto">
-            {MENUS.map((item, index) => {
+            {menus.map((item, index) => {
               const active = item.to === pathname;
               return (
                 <Link
@@ -146,7 +158,7 @@ function SideBarView({
           </nav>
 
           <div
-            style={itemDelay(MENUS.length)}
+            style={itemDelay(menus.length)}
             className={cn(
               "mt-auto flex flex-col gap-1 border-t border-solid border-disable pt-3",
               itemEnter,

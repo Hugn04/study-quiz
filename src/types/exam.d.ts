@@ -16,6 +16,11 @@ export interface BaseExample {
   user_id: number;
   question_id: number;
   user_action: UserAction;
+  /** Đề bị quản trị ẩn (chỉ tác giả / quản trị thấy). */
+  hidden_at?: string | null;
+  hidden_reason?: string | null;
+  /** Đề được ghim lên trang chủ. */
+  pinned_at?: string | null;
 }
 
 export interface Example extends BaseExample {
@@ -119,6 +124,8 @@ export interface Answer {
 /** Đề nổi bật (GET examples/trending): số lượt thi trong tháng hiện tại. */
 export interface TrendingExample extends Example {
   month_attempts: number;
+  /** Được quản trị ghim lên đầu. */
+  pinned?: boolean;
 }
 
 /** Số liệu trang chủ (GET stats). */
@@ -129,4 +136,13 @@ export interface SiteStats {
   users: number;
   month_attempts: number;
   sectors: { slug: string; name: string; examples_count: number }[];
+}
+
+/**
+ * Trang xem trước đề (GET examples/{slug}/preview, công khai): thông tin đề, cấu trúc phần
+ * và vài câu hỏi mẫu — không có toàn bộ câu hỏi.
+ */
+export interface ExamPreview extends Example {
+  parts: { name: string; questions_count: number }[];
+  sample: Question[];
 }

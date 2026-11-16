@@ -1,55 +1,28 @@
 import { Suspense } from "react";
 
 import PageExample, { ExamListSkeleton } from "@/components/PageExample";
-import { getExamList, getSectors, type ExamListUrl } from "@/services/exam";
-import { parseExamQuery } from "@/utils/examFilter";
-
-type SearchParams = Promise<Record<string, string | string[] | undefined>>;
-
-const first = (value: string | string[] | undefined) =>
-  Array.isArray(value) ? value[0] : value;
-
-/** Fetch trang đầu ở server rồi giao cho PageExample (client) xử lý lọc / phân trang. */
-async function ExamListData({
-  url,
-  searchParams,
-}: {
-  url: ExamListUrl;
-  searchParams: SearchParams;
-}) {
-  const sp = await searchParams;
-  // Cùng cách đọc URL với PageExample (utils/examFilter).
-  const query = parseExamQuery((key) => first(sp[key]));
-  const page = first(sp.page) ?? "1";
-
-  const [initialData, initialSectors] = await Promise.all([
-    getExamList(url, query, page),
-    getSectors(),
-  ]);
-
-  return (
-    <PageExample
-      url={url}
-      initialData={initialData}
-      initialSectors={initialSectors}
-    />
-  );
-}
+import type { ExamListUrl } from "@/services/exam";
 
 /**
- * Danh sách đề render ở server (SSR) — dùng cho /example, /myexam, /my-favorite.
- * Đọc searchParams + cookie (dữ liệu runtime) nên bọc <Suspense> theo Cache Components.
+ * Danh sách đề (/example, /myexam, /my-favorite) — render phía CLIENT: trang hiện khung
+ * ngay, PageExample tự gọi API theo URL (?search, ?sector, ?page...). Chỉ trang chủ và
+ * trang xem trước đề mới SSR dữ liệu.
+ * Suspense: PageExample đọc useSearchParams (Cache Components yêu cầu ranh giới).
  */
 export default function ExamList({
   url,
-  searchParams,
+  title,
 }: {
   url: ExamListUrl;
-  searchParams: SearchParams;
+  /** Tiêu đề trang (h1 ẩn cho SEO / trình đọc màn hình — giao diện chỉ có thanh lọc). */
+  title: string;
 }) {
   return (
-    <Suspense fallback={<ExamListSkeleton />}>
-      <ExamListData url={url} searchParams={searchParams} />
-    </Suspense>
+    <>
+      <h1 className="sr-only">{title}</h1>
+      <Suspense fallback={<ExamListSkeleton />}>
+        <PageExample url={url} />
+      </Suspense>
+    </>
   );
 }

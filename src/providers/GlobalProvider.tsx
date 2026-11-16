@@ -42,7 +42,7 @@ const toastPromise = (message = "Waiting promise..."): ToastPromiseReturn => {
         render: msg,
         type: "success",
         isLoading: false,
-        autoClose: 1000,
+        autoClose: 1800,
         ...props,
       });
       return toastId as unknown as number;
@@ -52,7 +52,7 @@ const toastPromise = (message = "Waiting promise..."): ToastPromiseReturn => {
         render: msg,
         type: "error",
         isLoading: false,
-        autoClose: 1000,
+        autoClose: 1800,
         ...props,
       });
     },

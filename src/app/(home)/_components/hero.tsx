@@ -113,7 +113,7 @@ function HeroPreview() {
           <p className="text-xs text-text/55">ngay sau mỗi câu trả lời</p>
         </div>
       </div>
-      <div className="absolute -top-5 -right-6 flex rotate-3 animate-float items-center [animation-delay:-1.5s] gap-2 rounded-full bg-primary px-4 py-2 text-sm font-semibold text-white shadow-[0_0.75rem_2rem_rgba(255,127,72,0.4)]">
+      <div className="absolute -top-5 -right-6 flex rotate-3 animate-float items-center [animation-delay:-1.5s] gap-2 rounded-full bg-primary px-4 py-2 text-sm font-semibold text-white shadow-[0_0.75rem_2rem_color-mix(in_srgb,var(--primary)_40%,transparent)]">
         <FontAwesomeIcon icon={faFire} />
         9,5 điểm
       </div>
@@ -127,7 +127,7 @@ export default function Hero() {
       {/* Nền: vầng sáng màu chủ đạo + lưới chấm mờ */}
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top_left,rgba(255,127,72,0.16),transparent_55%),radial-gradient(circle_at_85%_30%,rgba(251,191,36,0.14),transparent_45%)]"
+        className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top_left,color-mix(in_srgb,var(--primary)_16%,transparent),transparent_55%),radial-gradient(circle_at_85%_30%,rgba(251,191,36,0.14),transparent_45%)]"
       />
       <div
         aria-hidden
@@ -182,7 +182,7 @@ export default function Hero() {
               href={ROUTES.exam}
               className={cn(
                 actionBtn,
-                "group bg-primary text-white shadow-[0_0.75rem_2rem_rgba(255,127,72,0.35)] hover:shadow-[0_1rem_2.5rem_rgba(255,127,72,0.45)]",
+                "group bg-primary text-white shadow-[0_0.75rem_2rem_color-mix(in_srgb,var(--primary)_35%,transparent)] hover:shadow-[0_1rem_2.5rem_color-mix(in_srgb,var(--primary)_45%,transparent)]",
               )}
             >
               Bắt đầu ôn luyện

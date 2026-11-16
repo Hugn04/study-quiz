@@ -160,6 +160,9 @@ export default function VerifyEmailForm() {
 
   return (
     <form
+      // POST: lỡ bấm trước khi JS tải xong, form gửi theo cách gốc cũng không đưa
+      // mật khẩu lên URL (GET mặc định → lộ trong lịch sử trình duyệt / log server).
+      method="post"
       className="flex flex-col px-6 pt-4"
       onSubmit={handleSubmit}
       noValidate

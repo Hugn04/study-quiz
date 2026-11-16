@@ -24,7 +24,7 @@ export default function ProtectedRoute({
   children,
   serverVerified = false,
 }: ProtectedRouteProps) {
-  const { user, auth } = useAuth();
+  const { user, auth, endedReason } = useAuth();
   const { showToast } = useGlobalContext();
   const router = useRouter();
   const mounted = useSyncExternalStore(
@@ -40,13 +40,16 @@ export default function ProtectedRoute({
 
   useEffect(() => {
     if (mounted && !user) {
-      // toastId cố định → effect chạy lại (StrictMode / đổi deps) cũng chỉ hiện 1 toast.
-      showToast("Bạn phải đăng nhập mới vào được trang này !", {
-        toastId: "require-login",
-      });
+      // Bị khóa: AuthProvider đã báo lý do + chuyển trang → không báo thêm.
+      if (endedReason !== "banned") {
+        // toastId cố định → effect chạy lại (StrictMode / đổi deps) cũng chỉ hiện 1 toast.
+        showToast("Bạn phải đăng nhập mới vào được trang này !", {
+          toastId: "require-login",
+        });
+      }
       router.replace(ROUTES.login);
     }
-  }, [mounted, user, router, showToast]);
+  }, [mounted, user, router, showToast, endedReason]);
 
   // Server + lần hydrate: tin cookie. Sau khi mount: tin user ở client.
   const allowed = mounted ? !!user : serverVerified;

@@ -18,27 +18,22 @@ import {
   faTrophy,
 } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import Image from "next/image";
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import type { AxiosError } from "axios";
+import { notFound, useParams } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
+import { useSiteSettings } from "@/hooks/useSiteSettings";
+import FallbackImage from "@/components/FallbackImage";
 import Avatar from "@/components/Avatar";
 import Loading from "@/components/Loading";
-import IMAGES from "@/configs/images";
 import ROUTES from "@/configs/routes";
 import request from "@/fetches/request";
 import { useAuth } from "@/hooks/useAuth";
 import { cn } from "@/lib/utils";
-import type {
-  Contest,
-  Example,
-  MyScore,
-  PartQuestion,
-  Score,
-} from "@/types/exam";
+import type { ExamPreview, MyScore, Score } from "@/types/exam";
 import copyTextToClipboard from "@/utils/copyTextToClipboard";
-import extractExample from "@/utils/extractExample";
+import { hasAvatarFrame } from "@/utils/roleController";
 
 import ItemRank from "./ItemRank";
 import PopupStart from "./PopupStart";
@@ -47,7 +42,7 @@ import QuestionPreview from "./QuestionPreview";
 export type PreviewInitialData = {
   scores: Score[];
   myScore: MyScore | null;
-  contest: Contest;
+  exam: ExamPreview;
 } | null;
 
 // min-w-0: trên mobile các section là ô lưới trực tiếp → không để nội dung dài làm tràn ngang.
@@ -142,6 +137,7 @@ export default function PreviewExample({
   /** Dữ liệu đã fetch ở server (SSR). `null` → client tự fetch. */
   initialData?: PreviewInitialData;
 }) {
+  const { images: siteImages } = useSiteSettings();
   const { subject } = useParams<{ subject: string }>();
   const { user } = useAuth();
 
@@ -149,12 +145,10 @@ export default function PreviewExample({
   const [myScore, setMyScore] = useState<MyScore | null>(
     initialData?.myScore ?? null,
   );
-  const [example, setExample] = useState<Example | undefined>(
-    initialData ? extractExample(initialData.contest) : undefined,
+  const [example, setExample] = useState<ExamPreview | undefined>(
+    initialData?.exam,
   );
-  const [parts, setParts] = useState<PartQuestion[]>(
-    initialData ? [...initialData.contest.question] : [],
-  );
+  const [notFoundExam, setNotFoundExam] = useState(false);
   const [showAllRank, setShowAllRank] = useState(false);
   // Đề đã có dữ liệu (từ server) → không fetch lại lần đầu.
   const loadedSubject = useRef<string | null>(initialData ? subject : null);
@@ -164,22 +158,22 @@ export default function PreviewExample({
     loadedSubject.current = subject;
     const fetchData = async () => {
       try {
-        const [scoreRes, questionRes] = await Promise.all([
+        const [scoreRes, examRes] = await Promise.all([
           request.get(`examples/${subject}/leaderboard`),
-          request.get<Contest>(`examples/${subject}`),
+          request.get<ExamPreview>(`examples/${subject}/preview`),
         ]);
         setScores(scoreRes.data.scores);
         setMyScore(scoreRes.data.user_score);
-        setExample(extractExample(questionRes.data));
-        setParts([...questionRes.data.question]);
+        setExample(examRes.data);
       } catch (err) {
         console.error(err);
-        setParts([]);
+        if ((err as AxiosError).response?.status === 404) setNotFoundExam(true);
       }
     };
     fetchData();
   }, [subject]);
 
+  if (notFoundExam) notFound();
   if (!example) {
     return (
       <div className="flex w-full justify-center py-10">
@@ -189,12 +183,25 @@ export default function PreviewExample({
   }
 
   const isOwner = !!user && user.id === example.user_id;
-  const totalQuestions = parts.reduce((t, p) => t + p.questions.length, 0);
-  const maxPart = Math.max(1, ...parts.map((p) => p.questions.length));
+  const parts = example.parts ?? [];
+  const totalQuestions =
+    parts.reduce((t, p) => t + p.questions_count, 0) || example.num_question;
+  const maxPart = Math.max(1, ...parts.map((p) => p.questions_count));
   const bestScore = scores[0]?.score;
 
   return (
     <div className="mx-auto flex w-full max-w-[76rem] flex-col gap-5 p-6 text-text xsm:gap-3 xsm:p-3">
+      {example.hidden_at && (
+        <div className="rounded-xl border border-solid border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm">
+          <b className="text-sm">Đề này đang bị quản trị ẩn</b> — chỉ bạn và
+          quản trị viên nhìn thấy.
+          {example.hidden_reason && (
+            <span className="mt-1 block text-sm text-text/70">
+              Lý do: {example.hidden_reason}
+            </span>
+          )}
+        </div>
+      )}
       {/* ---------- Đầu trang ---------- */}
       {/* Mobile: ảnh tràn sát mép thẻ, nội dung có padding riêng. */}
       <section
@@ -204,14 +211,14 @@ export default function PreviewExample({
         )}
       >
         <div className="relative aspect-video w-[24rem] shrink-0 overflow-hidden rounded-xl xlg:w-full xsm:rounded-none">
-          <Image
-            src={example.image || IMAGES.defaultCard}
+          <FallbackImage
             alt={example.name}
             fill
             sizes="(max-width: 1024px) 100vw, 400px"
-            unoptimized={!!example.image}
             className="object-cover"
             priority
+            src={example.image}
+            fallback={siteImages.defaultCard}
           />
         </div>
 
@@ -238,13 +245,13 @@ export default function PreviewExample({
 
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
             <Link
-              href={ROUTES.profile(example.user.slug)}
+              href={ROUTES.profile(example.user.uuid)}
               className="flex min-w-0 items-center gap-2 hover:text-primary"
             >
               <Avatar
                 url={example.user.avatar}
                 size={28}
-                frameUrl={example.user.role === "admin" ? IMAGES.frame : ""}
+                framed={hasAvatarFrame(example.user.role)}
               />
               <span className="truncate text-sm font-medium">
                 {example.user.name}
@@ -342,14 +349,14 @@ export default function PreviewExample({
                         {part.name || `Phần ${index + 1}`}
                       </span>
                       <span className="shrink-0 text-xs text-text/60 tabular-nums xsm:text-sm">
-                        {part.questions.length} câu
+                        {part.questions_count} câu
                       </span>
                     </div>
                     <div className="h-1.5 overflow-hidden rounded-full bg-theme">
                       <div
                         className="h-full rounded-full bg-primary/70"
                         style={{
-                          width: `${(part.questions.length / maxPart) * 100}%`,
+                          width: `${(part.questions_count / maxPart) * 100}%`,
                         }}
                       />
                     </div>
@@ -361,7 +368,10 @@ export default function PreviewExample({
 
           <section className={cn(card, "min-w-0 p-5 xsm:order-3 xsm:p-4")}>
             <CardTitle icon={faCircleQuestion}>Xem trước câu hỏi</CardTitle>
-            <QuestionPreview parts={parts} />
+            <QuestionPreview
+              questions={example.sample ?? []}
+              total={totalQuestions}
+            />
           </section>
         </div>
 
@@ -386,11 +396,7 @@ export default function PreviewExample({
               <Avatar
                 url={myScore?.user.avatar ?? user?.avatar ?? ""}
                 size={44}
-                frameUrl={
-                  (myScore?.user.role ?? user?.role) === "admin"
-                    ? IMAGES.frame
-                    : ""
-                }
+                framed={hasAvatarFrame(myScore?.user.role ?? user?.role)}
               />
               <div className="flex min-w-0 flex-1 flex-col">
                 <span className="text-xs text-text/60 xsm:text-sm">
@@ -429,7 +435,7 @@ export default function PreviewExample({
                     isMe={!!user && item.user_id === user.id}
                   >
                     <Link
-                      href={ROUTES.profile(item.user.slug)}
+                      href={ROUTES.profile(item.user.uuid)}
                       className="hover:text-primary"
                     >
                       {item.user.name}

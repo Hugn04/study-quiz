@@ -6,10 +6,6 @@ export const metadata: Metadata = {
   title: "Đề thi yêu thích",
 };
 
-export default function Page({
-  searchParams,
-}: {
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
-}) {
-  return <ExamList url="users/me/favorites" searchParams={searchParams} />;
+export default function Page() {
+  return <ExamList url="users/me/favorites" title="Đề thi yêu thích" />;
 }

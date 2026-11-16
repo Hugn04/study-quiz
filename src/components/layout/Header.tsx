@@ -1,6 +1,7 @@
 "use client";
 
 import type { IconProp } from "@fortawesome/fontawesome-svg-core";
+import { useSiteSettings } from "@/hooks/useSiteSettings";
 import {
   faCircleUser,
   faSquarePlus,
@@ -31,12 +32,15 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import ENV from "@/configs/env";
-import IMAGES from "@/configs/images";
 import ROUTES from "@/configs/routes";
 import { useAuth } from "@/hooks/useAuth";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
 import { cn } from "@/lib/utils";
-import { getMessageRole } from "@/utils/roleController";
+import {
+  getMessageRole,
+  hasAvatarFrame,
+  isStaff,
+} from "@/utils/roleController";
 
 import Snow from "./Snow";
 
@@ -206,6 +210,7 @@ function AccountMenuRow({
 const noopSubscribe = () => () => {};
 
 export default function Header({ navBar, onToggleSideBar }: HeaderProps) {
+  const { images: siteImages } = useSiteSettings();
   const [open, setOpen] = useState(false);
   const [snow, setSnow] = useLocalStorage<boolean>("snow", true);
   const isDark = useIsDark();
@@ -219,7 +224,8 @@ export default function Header({ navBar, onToggleSideBar }: HeaderProps) {
   );
 
   const accountMenus: AccountMenuItem[] = [
-    ...(user?.role === "admin"
+    // administrator / manager mới thấy trang quản trị.
+    ...(isStaff(user?.role)
       ? [{ title: "Trang quản trị", icon: faUserTie, to: ROUTES.admin }]
       : []),
     {
@@ -253,16 +259,17 @@ export default function Header({ navBar, onToggleSideBar }: HeaderProps) {
           className="flex min-w-0 items-center gap-2 xsm:gap-1.5"
         >
           <Image
-            src={IMAGES.logo}
+            src={siteImages.logo}
             alt="Logo"
             width={96}
             height={96}
             className="h-10 w-10 shrink-0 xsm:h-9 xsm:w-9"
             preload
           />
-          <h1 className="truncate text-2xl font-bold tracking-tight xsm:text-lg">
+          {/* Logo không phải tiêu đề trang: h1 dành cho nội dung chính của từng trang. */}
+          <span className="truncate text-2xl font-bold tracking-tight xsm:text-lg">
             {ENV.APP_NAME}
-          </h1>
+          </span>
         </Link>
       </div>
 
@@ -291,14 +298,16 @@ export default function Header({ navBar, onToggleSideBar }: HeaderProps) {
 
         {!mounted ? null : user ? (
           <>
-            <Button
-              to={ROUTES.createExample}
-              className="rounded-full xsm:hidden!"
-              leftIcon={faSquarePlus}
-              variant="primary"
-            >
-              Tạo đề thi
-            </Button>
+            {user.can_create_exams !== false && (
+              <Button
+                to={ROUTES.createExample}
+                className="rounded-full xsm:hidden!"
+                leftIcon={faSquarePlus}
+                variant="primary"
+              >
+                Tạo đề thi
+              </Button>
+            )}
 
             <Popover open={open} onOpenChange={setOpen}>
               <PopoverTrigger asChild>
@@ -312,7 +321,7 @@ export default function Header({ navBar, onToggleSideBar }: HeaderProps) {
                 >
                   <Avatar
                     url={user.avatar}
-                    frameUrl={user.role === "admin" ? IMAGES.frame : ""}
+                    framed={hasAvatarFrame(user.role)}
                     size={36}
                   />
                   <div className="flex flex-col items-start xsm:hidden">
@@ -341,7 +350,7 @@ export default function Header({ navBar, onToggleSideBar }: HeaderProps) {
                 <div className="flex items-center gap-3 rounded-lg bg-theme p-3">
                   <Avatar
                     url={user.avatar}
-                    frameUrl={user.role === "admin" ? IMAGES.frame : ""}
+                    framed={hasAvatarFrame(user.role)}
                     size={44}
                   />
                   <div className="flex min-w-0 flex-col">

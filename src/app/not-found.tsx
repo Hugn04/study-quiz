@@ -4,9 +4,11 @@ import Link from "next/link";
 
 import IMAGES from "@/configs/images";
 import ROUTES from "@/configs/routes";
+import { NO_INDEX } from "@/configs/seo";
 
 export const metadata: Metadata = {
   title: "Không tìm thấy trang",
+  robots: NO_INDEX,
 };
 
 export default function NotFound() {
@@ -22,10 +24,10 @@ export default function NotFound() {
           loading="eager"
         />
         <br />
-        <h3 className="text-center text-base leading-[130%] font-bold text-[#3498db] xsm:text-sm">
+        <h1 className="text-center text-base leading-[130%] font-bold text-[#3498db] xsm:text-sm">
           Không tìm thấy trang bạn đang tìm kiếm.
           <br /> Có thể là do URL không chính xác hoặc không khả dụng.
-        </h3>
+        </h1>
         <br />
         <Link
           className="rounded-[0.1875rem] bg-[#3498db] px-5 py-2.5 text-center font-bold text-white hover:text-[#ff0] xsm:inline-block xsm:px-6 xsm:py-3"

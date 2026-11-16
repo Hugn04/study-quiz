@@ -5,7 +5,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useState } from "react";
 
 import { cn } from "@/lib/utils";
-import type { PartQuestion, Question } from "@/types/exam";
+import type { Question } from "@/types/exam";
 import { questionPoints, questionType, typeInfo } from "@/utils/questionTypes";
 
 /** Ảnh câu hỏi lưu đường dẫn tương đối trên S3 của PESTHUBT (giống convertExampleToText). */
@@ -188,16 +188,19 @@ function PreviewAnswers({ question, showAnswer }: PreviewProps) {
 
 /** Vài câu đầu của đề, đáp án đúng ẩn cho tới khi bấm "Hiện đáp án". */
 export default function QuestionPreview({
-  parts,
+  questions,
+  total,
   limit = 3,
 }: {
-  parts: PartQuestion[];
+  /** Câu hỏi mẫu (API xem trước công khai chỉ trả vài câu đầu). */
+  questions: Question[];
+  /** Tổng số câu của đề (để báo "còn N câu nữa"). */
+  total: number;
   limit?: number;
 }) {
   const [showAnswer, setShowAnswer] = useState(false);
-  const questions = parts.flatMap((p) => p.questions);
   const sample = questions.slice(0, limit);
-  const remaining = questions.length - sample.length;
+  const remaining = Math.max(0, total - sample.length);
 
   if (sample.length === 0) {
     return (

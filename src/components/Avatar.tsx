@@ -1,23 +1,29 @@
+"use client";
+
 import Image from "next/image";
 
-import IMAGES from "@/configs/images";
+import { useSiteSettings } from "@/hooks/useSiteSettings";
+import FallbackImage from "@/components/FallbackImage";
 import { cn } from "@/lib/utils";
 
 type AvatarProps = {
   url?: string | null;
   /** Kích thước theo px thiết kế (1600px) — tự quy đổi sang rem. */
   size?: number;
-  frameUrl?: string;
+  /** Có khung (quản trị viên / quản lý) — ảnh khung do administrator đặt trong Giao diện. */
+  framed?: boolean;
   className?: string;
 };
 
 export default function Avatar({
   url,
   size = 36,
-  frameUrl = "",
+  framed = false,
   className,
 }: AvatarProps) {
+  const { images: siteImages } = useSiteSettings();
   const rem = `${size / 16}rem`;
+  const frameUrl = framed ? siteImages.avatarFrame : "";
   return (
     <div
       className={cn(
@@ -35,17 +41,17 @@ export default function Avatar({
           height={size * 2}
         />
       )}
-      <Image
+      {/* Link avatar hỏng (host chết, 404) → tự về ảnh mặc định. */}
+      <FallbackImage
         className={cn(
           "h-full w-full rounded-full border-[3px] border-solid border-surface object-cover",
           frameUrl && "h-4/5 w-4/5 border-none",
         )}
-        src={url || IMAGES.defaultAvatar}
+        src={url}
+        fallback={siteImages.defaultAvatar}
         alt="Avatar"
         width={size * 2}
         height={size * 2}
-        // Ảnh từ API (có thể là host nội bộ) → không qua optimizer.
-        unoptimized={!!url}
       />
     </div>
   );

@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 
 import { RevealNoScript } from "@/components/Reveal";
-import ENV from "@/configs/env";
+import JsonLd from "@/components/JsonLd";
+import ROUTES from "@/configs/routes";
+import { absoluteUrl, pageMetadata, SITE } from "@/configs/seo";
 
 import {
   CtaSection,
@@ -13,10 +15,41 @@ import Hero from "./_components/hero";
 import HomeFooter from "./_components/home-footer";
 import TrendingSection from "./_components/trending-section";
 
-export const metadata: Metadata = {
-  title: { absolute: ENV.APP_NAME },
-  description:
-    "Ôn luyện hiệu quả với ngân hàng câu hỏi đa dạng, giải thích chi tiết — vững bước cùng HUBT.",
+export const metadata: Metadata = pageMetadata({
+  absoluteTitle: SITE.title,
+  description: SITE.description,
+  path: "/",
+});
+
+/** schema.org: website (kèm ô tìm kiếm đề trên Google) + đơn vị vận hành. */
+const homeJsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": absoluteUrl("/#website"),
+      url: absoluteUrl("/"),
+      name: SITE.name,
+      description: SITE.description,
+      inLanguage: "vi",
+      publisher: { "@id": absoluteUrl("/#organization") },
+      potentialAction: {
+        "@type": "SearchAction",
+        target: {
+          "@type": "EntryPoint",
+          urlTemplate: `${absoluteUrl(ROUTES.exam)}?search={search_term_string}`,
+        },
+        "query-input": "required name=search_term_string",
+      },
+    },
+    {
+      "@type": "Organization",
+      "@id": absoluteUrl("/#organization"),
+      name: SITE.name,
+      url: absoluteUrl("/"),
+      logo: absoluteUrl(SITE.logo),
+    },
+  ],
 };
 
 /**
@@ -28,6 +61,7 @@ export const metadata: Metadata = {
 export default function HomePage() {
   return (
     <div className="min-h-screen bg-linear-to-b from-surface to-theme">
+      <JsonLd data={homeJsonLd} />
       <RevealNoScript />
       <Hero />
       <TrendingSection />

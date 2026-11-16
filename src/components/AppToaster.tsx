@@ -1,38 +1,39 @@
 "use client";
 
 import {
-  faCircleCheck,
-  faCircleExclamation,
-  faCircleInfo,
-  faSpinner,
-  faTriangleExclamation,
+  faCheck,
+  faCircleNotch,
+  faExclamation,
+  faInfo,
   faXmark,
 } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
-  Slide,
+  cssTransition,
   ToastContainer,
   type CloseButtonProps,
   type IconProps,
 } from "react-toastify";
 
+/** Biểu tượng trắng trong vòng tròn màu loại (màu ở `--toast-accent`, globals.css). */
 const ICONS = {
-  success: faCircleCheck,
-  error: faCircleExclamation,
-  warning: faTriangleExclamation,
-  info: faCircleInfo,
-  default: faCircleInfo,
+  success: faCheck,
+  error: faXmark,
+  warning: faExclamation,
+  info: faInfo,
+  default: faInfo,
 };
 
-// Màu theo loại lấy từ biến `--toast-accent` (khai báo trong globals.css).
-const Icon = ({ type, isLoading }: IconProps) => (
-  <span className="app-toast-icon">
-    <FontAwesomeIcon
-      icon={isLoading ? faSpinner : ICONS[type]}
-      className={isLoading ? "animate-spin" : undefined}
-    />
-  </span>
-);
+const Icon = ({ type, isLoading }: IconProps) =>
+  isLoading ? (
+    <span className="app-toast-icon app-toast-icon--loading">
+      <FontAwesomeIcon icon={faCircleNotch} className="animate-spin" />
+    </span>
+  ) : (
+    <span className="app-toast-icon">
+      <FontAwesomeIcon icon={ICONS[type]} />
+    </span>
+  );
 
 function CloseButton({ closeToast }: CloseButtonProps) {
   return (
@@ -47,19 +48,30 @@ function CloseButton({ closeToast }: CloseButtonProps) {
   );
 }
 
-/** ToastContainer dùng chung của app — style ở `.Toastify__*` trong globals.css. */
+/** Trượt xuống + phóng nhẹ khi hiện, mờ dần khi tắt (keyframes trong globals.css). */
+const Pop = cssTransition({
+  enter: "app-toast-enter",
+  exit: "app-toast-exit",
+  collapseDuration: 200,
+});
+
+/**
+ * ToastContainer dùng chung: giữa phía trên (dưới header), nhiều toast xếp chồng gọn —
+ * rê chuột vào để xòe ra. Style ở `.Toastify__*` / `.app-toast-*` trong globals.css.
+ */
 export default function AppToaster() {
   return (
     <ToastContainer
-      position="top-right"
-      transition={Slide}
+      position="top-center"
+      transition={Pop}
       icon={Icon}
       closeButton={CloseButton}
+      hideProgressBar
       autoClose={2500}
-      newestOnTop
+      stacked
       limit={4}
       pauseOnFocusLoss={false}
-      draggable
+      draggable="touch"
     />
   );
 }

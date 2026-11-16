@@ -31,7 +31,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import request from "@/fetches/request";
+import request, { isSessionError } from "@/fetches/request";
 import useBreakPoint from "@/hooks/useBreakPoint";
 import { cn } from "@/lib/utils";
 import type { ExamListUrl } from "@/services/exam";
@@ -701,7 +701,14 @@ export default function PageExample({
       setListMyExample(data.data);
     } catch (error) {
       console.log(error);
-      toast("Không thể kết nối tới server");
+      // Hết phiên / bị khóa: AuthProvider đã báo + chuyển trang.
+      if (!isSessionError(error)) {
+        toast(
+          (error as { response?: unknown }).response
+            ? "Không tải được danh sách đề thi"
+            : "Không thể kết nối tới server",
+        );
+      }
     } finally {
       setIsLoading(false);
     }

@@ -11,20 +11,21 @@ import {
   faTrashCan,
 } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
+import { useSiteSettings } from "@/hooks/useSiteSettings";
+import FallbackImage from "@/components/FallbackImage";
 import Avatar from "@/components/Avatar";
 import Button from "@/components/Button";
 import { Tooltip } from "@/components/ui/tooltip";
-import IMAGES from "@/configs/images";
 import ROUTES from "@/configs/routes";
 import request from "@/fetches/request";
 import { useGlobalContext } from "@/hooks/useGlobalContext";
 import { cn } from "@/lib/utils";
 import type { Example } from "@/types/exam";
+import { hasAvatarFrame } from "@/utils/roleController";
 
 type CardExampleProps = {
   getExample?: () => void;
@@ -148,6 +149,7 @@ export default function CardExample({
   example,
   index = 0,
 }: CardExampleProps) {
+  const { images: siteImages } = useSiteSettings();
   const router = useRouter();
   const { popupWarning, toastPromise } = useGlobalContext();
   const [isLike, setIsLike] = useState(!!example?.user_action.like);
@@ -259,17 +261,26 @@ export default function CardExample({
         className={thumbClass}
         aria-label={example.name}
       >
-        <Image
+        <FallbackImage
           className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
           alt={example.name}
-          src={example.image || IMAGES.defaultCard}
           width={620}
           height={349}
-          unoptimized={!!example.image}
+          src={example.image}
+          fallback={siteImages.defaultCard}
         />
         <span className="absolute top-2 right-2 rounded-full bg-black/55 px-2 py-0.5 text-xs font-medium text-white backdrop-blur-sm xsm:top-auto xsm:right-auto xsm:bottom-1.5 xsm:left-1.5 xsm:rounded-md xsm:px-1.5">
           {example.num_question} câu
         </span>
+        {/* Chỉ tác giả / quản trị thấy được đề bị ẩn */}
+        {example.hidden_at && (
+          <span
+            className="absolute top-2 left-2 rounded-full bg-amber-500 px-2 py-0.5 text-xs font-semibold text-white shadow"
+            title={example.hidden_reason ?? "Đề đang bị quản trị ẩn"}
+          >
+            Đã bị ẩn
+          </span>
+        )}
       </Link>
 
       <div className="flex flex-1 flex-col gap-2 p-3 xsm:min-w-0 xsm:gap-1 xsm:p-0">
@@ -307,13 +318,13 @@ export default function CardExample({
           {!myExample ? (
             <Link
               className="flex min-w-0 items-center gap-2 hover:text-primary xsm:gap-1.5"
-              href={ROUTES.profile(example.user.slug)}
+              href={ROUTES.profile(example.user.uuid)}
             >
               <Avatar
                 className="xsm:h-5! xsm:w-5!"
                 url={example.user.avatar}
                 size={24}
-                frameUrl={example.user.role === "admin" ? IMAGES.frame : ""}
+                framed={hasAvatarFrame(example.user.role)}
               />
               <span className="truncate text-xs font-medium">
                 {example.user.name}

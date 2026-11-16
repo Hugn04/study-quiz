@@ -12,6 +12,7 @@ import { useState, type ReactNode } from "react";
 
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import ROUTES from "@/configs/routes";
+import { useAuth } from "@/hooks/useAuth";
 import { setNavState } from "@/hooks/useNavState";
 import { cn } from "@/lib/utils";
 
@@ -88,6 +89,7 @@ export default function PopupStart({
   numQuestion,
   className,
 }: PopupStartProps) {
+  const { user } = useAuth();
   const [open, setOpen] = useState(false);
   const [isQuestionShuffle, setQuestionShuffle] = useState(false);
   const [isAnswerShuffle, setAnswerShuffle] = useState(false);
@@ -103,7 +105,16 @@ export default function PopupStart({
     <>
       <button
         type="button"
-        onClick={() => setOpen(true)}
+        onClick={() => {
+          // Khách: làm bài cần đăng nhập → sang trang đăng nhập, xong quay lại đúng đề này.
+          if (!user) {
+            router.push(
+              `${ROUTES.login}?next=${encodeURIComponent(ROUTES.previewExample(slug))}`,
+            );
+            return;
+          }
+          setOpen(true);
+        }}
         className={cn(
           "flex h-11 cursor-pointer items-center justify-center gap-2 rounded-lg border-none bg-primary px-6 text-white transition-[filter] hover:brightness-95 active:brightness-90",
           className,
