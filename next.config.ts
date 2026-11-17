@@ -27,8 +27,25 @@ const nextConfig: NextConfig = {
    * khác tên miền vẫn giữ đăng nhập (không dính chặn cookie bên thứ ba / CORS).
    */
   // Link trang cá nhân cũ có `@` (/profile/@<uuid>, /profile/@this) → dạng mới không `@`.
+  // URL cũ (trước khi đổi tên route theo ngữ nghĩa) → URL mới, 301 để giữ link đã chia sẻ
+  // và thứ hạng Google.
   async redirects() {
     return [
+      { source: "/example", destination: "/exams", permanent: true },
+      { source: "/preview/:slug", destination: "/exams/:slug", permanent: true },
+      { source: "/exam/:slug", destination: "/exams/:slug/take", permanent: true },
+      { source: "/myexam", destination: "/my-exams", permanent: true },
+      {
+        source: "/myexam/create-example",
+        destination: "/my-exams/new",
+        permanent: true,
+      },
+      {
+        source: "/myexam/:slug/edit",
+        destination: "/my-exams/:slug/edit",
+        permanent: true,
+      },
+      { source: "/my-favorite", destination: "/favorites", permanent: true },
       {
         source: "/profile/@:id",
         destination: "/profile/:id",

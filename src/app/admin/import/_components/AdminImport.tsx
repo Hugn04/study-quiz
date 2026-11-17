@@ -24,6 +24,7 @@ import { isAdministrator } from "@/utils/roleController";
 import SelectField from "@/components/SelectField";
 
 import BatchImport from "./BatchImport";
+import CsvImport from "./CsvImport";
 import {
   fieldClass,
   formatNumber,
@@ -32,7 +33,7 @@ import {
 } from "../../_components/ui";
 
 const SOURCES = [
-  { value: "EDUQUIZ", label: "EduQuiz" },
+  { value: "MAIN", label: "Nguồn chính" },
   { value: "PESTHUBT", label: "PESTHUBT" },
 ] as const;
 
@@ -75,7 +76,7 @@ const PREVIEW_PER_PART = 5;
 export default function AdminImport() {
   const { user } = useAuth();
   const { showToast } = useGlobalContext();
-  const [source, setSource] = useState<Source>("EDUQUIZ");
+  const [source, setSource] = useState<Source>("MAIN");
   const [key, setKey] = useState("");
   const [fetching, setFetching] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -92,9 +93,9 @@ export default function AdminImport() {
     name: string;
     images: { moved: number; kept: number; removed: number };
   } | null>(null);
-  const [fetchedSource, setFetchedSource] = useState<Source>("EDUQUIZ");
+  const [fetchedSource, setFetchedSource] = useState<Source>("MAIN");
 
-  const [mode, setMode] = useState<"single" | "batch">("single");
+  const [mode, setMode] = useState<"single" | "batch" | "csv">("single");
   const allowed = isAdministrator(user?.role);
 
   useEffect(() => {
@@ -126,14 +127,15 @@ export default function AdminImport() {
     setError(null);
     setCreated(null);
     try {
-      const { data } = await request.get<ImportResult>("admin/import/eduquiz", {
+      const { data } = await request.get<ImportResult>("admin/import/source", {
         params: { key: k, source },
         timeout: 60_000,
       });
       setResult(data);
       setFetchedKey(k);
       setFetchedSource(source);
-      setName(`${SOURCES.find((s) => s.value === source)?.label} #${k}`);
+      // Tên đề do người nhập tự đặt (không tự sinh theo nguồn + key).
+      setName("");
     } catch (err) {
       setResult(null);
       setError(apiError(err, "Không lấy được đề"));
@@ -152,7 +154,7 @@ export default function AdminImport() {
         name: string;
         images: { moved: number; kept: number; removed: number };
       }>(
-        "admin/import/eduquiz",
+        "admin/import/source",
         {
           key: fetchedKey,
           source: fetchedSource,
@@ -175,13 +177,18 @@ export default function AdminImport() {
     <>
       <PageHeader
         title="Lấy đề"
-        description="Lấy đề từ EduQuiz / PESTHUBT theo key rồi tạo thành đề thi của bạn."
+        description={
+          mode === "csv"
+            ? "Nhập đề từ file CSV theo file mẫu: mỗi dòng 1 câu, hỗ trợ đủ 6 dạng câu, nhiều đề trong 1 file."
+            : "Lấy đề từ Nguồn chính / PESTHUBT theo key rồi tạo thành đề thi của bạn."
+        }
         actions={
           <div className="flex rounded-xl border border-solid border-disable bg-surface p-1">
             {(
               [
                 ["single", "Một đề"],
                 ["batch", "Nhiều đề"],
+                ["csv", "File CSV"],
               ] as const
             ).map(([value, label]) => (
               <button
@@ -203,7 +210,9 @@ export default function AdminImport() {
         }
       />
 
-      {mode === "batch" ? (
+      {mode === "csv" ? (
+        <CsvImport sectors={sectors} />
+      ) : mode === "batch" ? (
         <BatchImport sectors={sectors} />
       ) : (
         <div className="grid grid-cols-[22rem_1fr] items-start gap-5 xsm:grid-cols-1">
@@ -243,7 +252,7 @@ export default function AdminImport() {
                   />
                   <span className="text-xs text-text/50">
                     Mã số đề trên{" "}
-                    {source === "EDUQUIZ" ? "EduQuiz" : "PESTHUBT"}.
+                    {source === "MAIN" ? "Nguồn chính" : "PESTHUBT"}.
                   </span>
                 </label>
                 <button
@@ -302,7 +311,7 @@ export default function AdminImport() {
                         <span className="text-xs">Sửa đề</span>
                       </Link>
                       <Link
-                        href={ROUTES.previewExample(created.slug)}
+                        href={ROUTES.examDetail(created.slug)}
                         target="_blank"
                         className="flex h-9 items-center gap-2 rounded-xl border border-solid border-disable px-3.5 text-xs font-semibold hover:border-primary hover:text-primary"
                       >
@@ -323,8 +332,10 @@ export default function AdminImport() {
                       <span className="text-sm font-medium">Tên đề</span>
                       <input
                         required
+                        autoFocus
                         value={name}
                         maxLength={255}
+                        placeholder="Nhập tên đề"
                         onChange={(e) => setName(e.target.value)}
                         className={fieldClass}
                       />

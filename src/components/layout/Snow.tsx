@@ -24,7 +24,11 @@ export default function Snow() {
     <Snowfall
       radius={[5, 20]}
       images={images}
-      style={{ zIndex: 999, position: "fixed" }}
+      style={{
+        zIndex: "var(--z-decor)",
+        position: "fixed",
+        pointerEvents: "none",
+      }}
       snowflakeCount={30}
     />
   );

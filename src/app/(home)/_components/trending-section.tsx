@@ -41,7 +41,7 @@ function TrendingCard({
   const hot = example.month_attempts > 0;
   return (
     <Link
-      href={ROUTES.previewExample(example.slug)}
+      href={ROUTES.examDetail(example.slug)}
       className={cn(
         "group relative flex flex-col overflow-hidden rounded-2xl border border-solid border-disable bg-surface text-text shadow-[0_1px_2px_rgba(0,0,0,0.05)] transition-[transform,box-shadow,border-color] duration-200 hover:-translate-y-1 hover:border-primary/40 hover:shadow-[0_1rem_2.5rem_rgba(0,0,0,0.1)] xsm:hover:translate-y-0",
         "h-full",
@@ -141,7 +141,7 @@ export default async function TrendingSection() {
         eyebrow="Đang thịnh hành"
         title={`Đề nổi bật${month ? ` tháng ${month}` : " tháng này"}`}
         description="Những đề được các bạn làm nhiều nhất từ đầu tháng — bắt đầu từ đây nếu chưa biết ôn gì."
-        href={`${ROUTES.exam}?sort=popular`}
+        href={`${ROUTES.exams}?sort=popular`}
       />
       {!res && <LoadError label="đề nổi bật" />}
       {/* Desktop: đề #1 to bên trái, các đề còn lại xếp lưới; mobile: dải cuộn ngang.

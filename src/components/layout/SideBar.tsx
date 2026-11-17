@@ -3,6 +3,7 @@
 import type { IconDefinition } from "@fortawesome/fontawesome-svg-core";
 import {
   faArrowUpRightFromSquare,
+  faCircleCheck,
   faCircleQuestion,
   faClipboardQuestion,
   faHeart,
@@ -23,9 +24,10 @@ type SideBarItem = { title: string; icon: IconDefinition; to: string };
 
 const MENUS: SideBarItem[] = [
   { title: "Trang chủ", icon: faHome, to: ROUTES.home },
-  { title: "Đề thi", icon: faClipboardQuestion, to: ROUTES.exam },
-  { title: "Đề thi của tôi", icon: faCircleQuestion, to: ROUTES.myExam },
-  { title: "Đề thi yêu thích", icon: faHeart, to: ROUTES.favorite },
+  { title: "Đề thi", icon: faClipboardQuestion, to: ROUTES.exams },
+  { title: "Đề thi của tôi", icon: faCircleQuestion, to: ROUTES.myExams },
+  { title: "Đề thi yêu thích", icon: faHeart, to: ROUTES.favorites },
+  { title: "Đề thi đã làm", icon: faCircleCheck, to: ROUTES.doneExams },
 ];
 
 /** Chỉ quản trị viên / quản lý thấy. */
@@ -99,18 +101,18 @@ function SideBarView({
 
   return (
     <>
-      {/* Lớp phủ mobile: mờ dần khi mở, chạm để đóng. Nằm dưới header (z-100). */}
+      {/* Lớp phủ mobile: mờ dần khi mở, chạm để đóng. Nằm dưới header (--z-header). */}
       <div
         aria-hidden
         onClick={onClose}
         className={cn(
-          "fixed inset-x-0 top-(--header-h) bottom-0 z-90 hidden bg-black/40 transition-opacity duration-300 xsm:block",
+          "fixed inset-x-0 top-(--header-bottom) bottom-0 z-(--z-sidebar-backdrop) hidden bg-black/40 transition-opacity duration-300 xsm:block",
           stateSideBar ? "opacity-100" : "pointer-events-none opacity-0",
         )}
       />
       <div
         className={cn(
-          "relative z-10 h-full w-[17.5rem] xsm:z-95",
+          "relative z-(--z-sidebar) h-full w-[17.5rem]",
           transition,
           hide && "w-[4.375rem]",
           "xsm:pointer-events-none xsm:fixed xsm:w-0",
@@ -121,8 +123,8 @@ function SideBarView({
             "group/sb pointer-events-auto absolute flex h-full w-[17.5rem] flex-col overflow-hidden border-r border-solid border-disable bg-surface px-3 py-4 text-text",
             transition,
             hide && "w-[4.375rem] hover:w-[17.5rem] hover:shadow-app",
-            // Mobile: drawer nằm dưới header (--header-h), chừa vùng an toàn đáy màn hình.
-            "xsm:fixed xsm:top-(--header-h) xsm:bottom-0 xsm:h-auto xsm:w-[17.5rem] xsm:-translate-x-full xsm:pb-[max(1rem,env(safe-area-inset-bottom))] xsm:duration-300 xsm:ease-[cubic-bezier(0.32,0.72,0,1)]",
+            // Mobile: drawer nằm dưới header (--header-bottom, tính cả thanh thông báo), chừa vùng an toàn đáy màn hình.
+            "xsm:fixed xsm:top-(--header-bottom) xsm:bottom-0 xsm:h-auto xsm:w-[17.5rem] xsm:-translate-x-full xsm:pb-[max(1rem,env(safe-area-inset-bottom))] xsm:duration-300 xsm:ease-[cubic-bezier(0.32,0.72,0,1)]",
             stateSideBar
               ? "xsm:translate-x-0 xsm:shadow-[0.5rem_0_2rem_-0.5rem_rgb(0_0_0/0.25)]"
               : "xsm:invisible xsm:transition-[translate,visibility]!",

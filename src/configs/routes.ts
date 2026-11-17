@@ -3,29 +3,36 @@ const ROUTES = {
   login: "/login",
   register: "/register",
   verifyEmail: "/verify-email",
-  exam: "/example",
-  editExample(slug?: string) {
+  /** Danh sách đề (công khai). */
+  exams: "/exams",
+  /** Trang xem đề: thông tin, bảng xếp hạng, nút bắt đầu (công khai, được index). */
+  examDetail(slug?: string) {
+    return slug !== undefined ? `/exams/${slug}` : "/exams/[slug]";
+  },
+  /** Làm bài thi (cần đăng nhập). */
+  takeExam(slug?: string) {
+    return slug !== undefined ? `/exams/${slug}/take` : "/exams/[slug]/take";
+  },
+  /** Đề do tôi tạo. */
+  myExams: "/my-exams",
+  createExam: "/my-exams/new",
+  editExam(slug?: string) {
     return slug !== undefined
-      ? `/myexam/${slug}/edit`
-      : "/myexam/[slug]/edit";
+      ? `/my-exams/${slug}/edit`
+      : "/my-exams/[slug]/edit";
   },
-  test: "/test",
-  conTest(slug?: string) {
-    return slug !== undefined ? `/exam/${slug}` : "/exam/[slug]";
-  },
-  myExam: "/myexam",
-  createExample: "/myexam/create-example",
+  favorites: "/favorites",
+  /** Đề tôi đã làm. */
+  doneExams: "/done-exams",
   /** `uuid` của user, hoặc "this" = trang của tôi. */
   profile(uuid?: string) {
     return uuid !== undefined ? `/profile/${uuid}` : "/profile/[id]";
   },
-  favorite: "/my-favorite",
   changePassword: "/change-password",
-  previewExample(slug?: string) {
-    return slug !== undefined ? `/preview/${slug}` : "/preview/[slug]";
-  },
+  test: "/test",
   admin: "/admin",
   adminExams: "/admin/exams",
+  adminApprovals: "/admin/approvals",
   adminEditExam(slug?: string) {
     return slug !== undefined
       ? `/admin/exams/${slug}/edit`

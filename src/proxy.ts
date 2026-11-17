@@ -91,5 +91,5 @@ export const config = {
   // Chỉ trang SSR dữ liệu theo người dùng: xem trước đề (bảng xếp hạng + điểm của tôi).
   // Trang chủ SSR bằng dữ liệu công khai (không cần token); các trang khác render ở client,
   // axios tự refresh khi gặp 401.
-  matcher: ["/preview/:path*"],
+  matcher: ["/exams/:slug"],
 };

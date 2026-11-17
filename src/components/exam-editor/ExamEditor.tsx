@@ -78,14 +78,15 @@ export default function ExamEditor({
   defaultMode = "form",
   onSave,
   textActions,
-  backHref = ROUTES.myExam,
+  backHref = ROUTES.myExams,
 }: {
   initial: ExamEditorInitial;
   /** Tạo đề mới: tiêu đề / nhãn nút khác, chế độ văn bản bắt đầu trống. */
   isNew?: boolean;
   defaultMode?: Mode;
   /** Gửi lên API; ném lỗi nếu thất bại. */
-  onSave: (values: ExamEditorValues) => Promise<void>;
+  /** Trả về chuỗi → dùng làm thông báo thành công (vd "Đã gửi đề, chờ duyệt"). */
+  onSave: (values: ExamEditorValues) => Promise<void | string>;
   /** Nút thêm ở đầu ô văn bản; nhận hàm thay toàn bộ văn bản đề. */
   textActions?: (replaceText: (text: string) => void) => ReactNode;
   /** Trang quay về sau khi lưu / bấm quay lại (mặc định "Đề thi của tôi"). */
@@ -350,7 +351,7 @@ export default function ExamEditor({
     );
     try {
       const uploaded = await imageRef.current?.uploadImage();
-      await onSave({
+      const savedMessage = await onSave({
         name: name.trim(),
         credits,
         sector: sectorRef.current?.getValue()?.slug,
@@ -363,7 +364,9 @@ export default function ExamEditor({
         // "" = đã xoá ảnh (bên sửa đề gửi null để server xoá ảnh cũ).
         image: uploaded?.url ?? "",
       });
-      toastSave.success(isNew ? "Tạo đề thi thành công!" : "Đã lưu đề thi!");
+      toastSave.success(
+        savedMessage || (isNew ? "Tạo đề thi thành công!" : "Đã lưu đề thi!"),
+      );
       setOriginal(JSON.stringify({ name, credits, parts }));
       router.push(backHref);
     } catch (error) {
@@ -513,7 +516,7 @@ export default function ExamEditor({
       onKeyDown={handleKeyDown}
     >
       {/* Thanh trên cùng: luôn thấy nút Lưu. */}
-      <div className="sticky top-0 z-10 flex items-center justify-between gap-4 border-b border-solid border-disable bg-surface/90 px-6 py-3 backdrop-blur xsm:gap-2 xsm:px-3 xsm:py-2.5">
+      <div className="sticky top-0 z-(--z-sticky) flex items-center justify-between gap-4 border-b border-solid border-disable bg-surface/90 px-6 py-3 backdrop-blur xsm:gap-2 xsm:px-3 xsm:py-2.5">
         <div className="flex min-w-0 items-center gap-3 xsm:gap-1.5">
           <button
             type="button"
@@ -659,7 +662,7 @@ export default function ExamEditor({
             "flex flex-col gap-5",
             // Toàn màn hình: khoá cuộn, chỉ ô soạn / lưới câu hỏi tự cuộn bên trong.
             focusMode &&
-              "fixed inset-0 z-40 overflow-hidden overscroll-none bg-theme p-4 xsm:gap-3 xsm:p-3 xsm:pt-[max(0.75rem,env(safe-area-inset-top))] xsm:pb-[max(0.75rem,env(safe-area-inset-bottom))]",
+              "fixed inset-0 z-(--z-fullscreen) overflow-hidden overscroll-none bg-theme p-4 xsm:gap-3 xsm:p-3 xsm:pt-[max(0.75rem,env(safe-area-inset-top))] xsm:pb-[max(0.75rem,env(safe-area-inset-bottom))]",
           )}
         >
           <div

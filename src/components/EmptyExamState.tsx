@@ -1,5 +1,9 @@
 import type { IconDefinition } from "@fortawesome/fontawesome-svg-core";
-import { faHeart, faFolderOpen } from "@fortawesome/free-regular-svg-icons";
+import {
+  faCircleCheck,
+  faFolderOpen,
+  faHeart,
+} from "@fortawesome/free-regular-svg-icons";
 import {
   faMagnifyingGlass,
   faPlus,
@@ -36,13 +40,13 @@ type Content = {
 
 const CREATE: Action = {
   label: "Tạo đề thi",
-  href: ROUTES.createExample,
+  href: ROUTES.createExam,
   icon: faPlus,
   desktopOnly: true,
 };
 const EXPLORE: Action = {
   label: "Khám phá đề thi",
-  href: ROUTES.exam,
+  href: ROUTES.exams,
   icon: faCompass,
 };
 
@@ -64,6 +68,15 @@ const getContent = (url: ExamListUrl, filtered: boolean): Content => {
       mobileNote: "Hãy mở trang này trên máy tính để tạo đề.",
       primary: CREATE,
       secondary: EXPLORE,
+    };
+  }
+  if (url === "users/me/done-examples") {
+    return {
+      icon: faCircleCheck,
+      title: "Bạn chưa làm đề thi nào",
+      description:
+        "Chọn một đề trong kho và bắt đầu làm bài — các đề đã làm sẽ hiện ở đây kèm điểm cao nhất của bạn.",
+      primary: EXPLORE,
     };
   }
   if (url === "users/me/favorites") {

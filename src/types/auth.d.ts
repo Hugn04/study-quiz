@@ -32,6 +32,8 @@ export interface UserAction {
   id: number;
   like: boolean;
   favorited: boolean;
+  /** Điểm cao nhất của tôi ở đề này (thang 10); null / thiếu = chưa làm. */
+  best_score?: number | null;
   user_id: number;
   example_id: number;
 }

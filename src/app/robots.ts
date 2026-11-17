@@ -17,9 +17,11 @@ export default function robots(): MetadataRoute.Robots {
       disallow: [
         "/api/",
         "/admin",
-        "/exam/",
-        "/myexam",
-        "/my-favorite",
+        // Trang làm bài (/exams/<slug>/take) — trang xem đề /exams/<slug> vẫn được index.
+        "/exams/*/take",
+        "/my-exams",
+        "/favorites",
+        "/done-exams",
         "/profile/",
         "/change-password",
         "/verify-email",

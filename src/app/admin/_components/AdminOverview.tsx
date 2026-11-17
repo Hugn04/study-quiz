@@ -122,7 +122,7 @@ export default function AdminOverview() {
                     {i + 1}
                   </span>
                   <Link
-                    href={ROUTES.previewExample(exam.slug)}
+                    href={ROUTES.examDetail(exam.slug)}
                     className="min-w-0 flex-1 truncate text-sm font-medium hover:text-primary"
                   >
                     {exam.name}

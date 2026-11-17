@@ -56,7 +56,7 @@ export default function DesktopOnly({ children }: { children: ReactNode }) {
 
         <div className="mt-6 flex w-full flex-col gap-2">
           <Link
-            href={ROUTES.myExam}
+            href={ROUTES.myExams}
             className="flex h-11 items-center justify-center gap-2 rounded-xl bg-primary text-white transition-[filter] hover:brightness-95"
           >
             <FontAwesomeIcon className="text-sm" icon={faFolderOpen} />
@@ -65,7 +65,7 @@ export default function DesktopOnly({ children }: { children: ReactNode }) {
             </span>
           </Link>
           <Link
-            href={ROUTES.exam}
+            href={ROUTES.exams}
             className="flex h-11 items-center justify-center gap-2 rounded-xl border border-solid border-disable bg-surface text-text transition-colors hover:bg-theme"
           >
             <FontAwesomeIcon className="text-sm" icon={faCompass} />

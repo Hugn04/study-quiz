@@ -3,7 +3,7 @@
 import type { IconDefinition } from "@fortawesome/fontawesome-svg-core";
 import { faClock, faPenToSquare } from "@fortawesome/free-regular-svg-icons";
 import {
-  faCirclePlay,
+  faCircleCheck,
   faCircleQuestion,
   faHeart,
   faSquarePollVertical,
@@ -43,16 +43,18 @@ type CardExampleProps = {
 export const EXAM_GRID_CLASS =
   "grid grid-cols-[repeat(auto-fill,minmax(14rem,1fr))] gap-4 p-5 xsm:grid-cols-1 xsm:gap-2.5 xsm:p-3";
 
-// Khung card dùng chung cho skeleton và card thật.
+// Khung card dùng chung cho skeleton và card thật. `relative`: link tên đề phủ cả card.
 const wrapperClass =
-  "group flex h-full flex-col overflow-hidden rounded-[0.75rem] border border-solid border-disable bg-surface text-text shadow-[0_1px_2px_rgba(0,0,0,0.06)] xsm:grid xsm:grid-cols-[9rem_minmax(0,1fr)] xsm:gap-x-3 xsm:rounded-xl xsm:p-3 xsm:pb-2.5";
+  "group relative flex h-full flex-col overflow-hidden rounded-2xl border border-solid border-disable bg-surface text-text shadow-[0_1px_2px_rgba(0,0,0,0.05)] xsm:grid xsm:grid-cols-[8.5rem_minmax(0,1fr)] xsm:gap-x-3 xsm:rounded-xl xsm:p-2.5";
 
 // Mobile: ảnh nhỏ giữ tỉ lệ 16:9 (khớp khung cắt ảnh) ở cột trái.
 const thumbClass =
-  "relative block aspect-video w-full overflow-hidden xsm:self-start xsm:rounded-lg";
+  "relative block aspect-video w-full overflow-hidden bg-theme xsm:self-start xsm:rounded-lg";
+const bodyClass =
+  "flex flex-1 flex-col gap-1.5 px-3.5 pt-3 pb-3 xsm:min-w-0 xsm:gap-1 xsm:p-0";
 // Mobile: footer trải 2 cột, đường kẻ thụt theo padding card.
 const footerClass =
-  "flex items-center justify-between border-t border-solid border-disable px-3 py-2 xsm:col-span-2 xsm:mt-3 xsm:px-0 xsm:pt-2.5 xsm:pb-0";
+  "flex items-center justify-between gap-2 border-t border-solid border-disable px-3.5 py-2 xsm:col-span-2 xsm:mt-2.5 xsm:px-0 xsm:pt-2 xsm:pb-0";
 
 const skeletonBlock = "rounded-md bg-black/8 dark:bg-white/10";
 
@@ -60,33 +62,23 @@ function CardSkeleton({ className }: { className?: string }) {
   return (
     <div className={cn(wrapperClass, "animate-pulse", className)}>
       <div className={cn(thumbClass, "bg-black/8 dark:bg-white/10")} />
-      <div className="flex flex-1 flex-col gap-2 p-3 xsm:gap-1 xsm:p-0">
-        {/* Tên đề: 2 dòng × 1.25rem như card thật. */}
-        <div className="flex h-10 flex-col justify-around">
-          <div className={cn(skeletonBlock, "h-4 w-4/5")} />
-          <div className={cn(skeletonBlock, "h-4 w-1/2")} />
+      <div className={bodyClass}>
+        {/* Tên đề: 2 dòng như card thật. */}
+        <div className="flex h-[2.75rem] flex-col justify-around xsm:h-10">
+          <div className={cn(skeletonBlock, "h-4 w-11/12")} />
+          <div className={cn(skeletonBlock, "h-4 w-3/5")} />
         </div>
-        <div className={cn(skeletonBlock, "hidden h-3.5 w-2/3 xsm:block")} />
-        <div className="flex gap-2 xsm:hidden">
-          <div className={cn(skeletonBlock, "h-5 w-16 rounded-full")} />
+        <div className="flex gap-1.5">
           <div className={cn(skeletonBlock, "h-5 w-24 rounded-full")} />
+          <div className={cn(skeletonBlock, "h-5 w-14 rounded-full")} />
         </div>
-        <div className="mt-auto flex items-center gap-2">
-          <div
-            className={cn(
-              skeletonBlock,
-              "h-6 w-6 rounded-full xsm:h-5 xsm:w-5",
-            )}
-          />
-          <div className={cn(skeletonBlock, "h-4 w-24")} />
-        </div>
-        {/* Dòng chỉ số (mobile nằm ở footer). */}
-        <div className={cn(skeletonBlock, "h-4 w-32 xsm:hidden")} />
+        <div className={cn(skeletonBlock, "mt-auto h-3.5 w-3/4")} />
       </div>
       <div className={footerClass}>
-        <div
-          className={cn(skeletonBlock, "h-7 w-24 rounded-lg xsm:h-4 xsm:w-20")}
-        />
+        <div className="flex items-center gap-2">
+          <div className={cn(skeletonBlock, "h-6 w-6 rounded-full")} />
+          <div className={cn(skeletonBlock, "h-3.5 w-20")} />
+        </div>
         <div className={cn(skeletonBlock, "h-8 w-[4.25rem] rounded-lg")} />
       </div>
     </div>
@@ -94,6 +86,7 @@ function CardSkeleton({ className }: { className?: string }) {
 }
 
 // Tooltip bọc Button qua <span> để trigger luôn là 1 phần tử DOM đơn giản.
+// `relative z-[1]`: nổi trên link phủ cả card để bấm / hover được.
 function TipButton({
   content,
   className,
@@ -105,34 +98,33 @@ function TipButton({
 }) {
   return (
     <Tooltip content={content} side="bottom">
-      <span className={cn("inline-flex", className)}>{children}</span>
+      <span className={cn("relative z-[1] inline-flex", className)}>
+        {children}
+      </span>
     </Tooltip>
   );
 }
 
+/** 1234 → "1,2k" cho gọn trong card. */
+const formatCount = (n: number) =>
+  n >= 1000
+    ? `${(n / 1000).toLocaleString("vi-VN", { maximumFractionDigits: 1 })}k`
+    : String(n);
+
 function Stat({
   label,
   icon,
-  color,
   value,
-  className,
 }: {
   label: string;
   icon: IconDefinition;
-  color: string;
   value: number;
-  className?: string;
 }) {
   return (
     <Tooltip content={label} side="bottom">
-      <span
-        className={cn(
-          "inline-flex items-center gap-1.5 text-xs text-text/70",
-          className,
-        )}
-      >
-        <FontAwesomeIcon className="text-xs" color={color} icon={icon} />
-        <span className="text-xs">{value}</span>
+      <span className="relative z-[1] inline-flex items-center gap-1 text-xs text-text/55 tabular-nums">
+        <FontAwesomeIcon className="text-[0.6875rem]" icon={icon} />
+        <span className="text-xs">{formatCount(value)}</span>
       </span>
     </Tooltip>
   );
@@ -169,34 +161,12 @@ export default function CardExample({
 
   const date = new Date(example.created_at);
   const dateText = `${date.getDate()}/${date.getMonth() + 1}/${date.getFullYear()}`;
-  const tags = [`${example.credits} tín chỉ`, example.sector?.name]
-    // Đề cũ có thể chưa gán ngành (sector = null) → bỏ nhãn ngành.
-    .filter((label): label is string => !!label);
-
-  const stats = (
-    <>
-      {/* Mobile: số câu đã có badge trên ảnh. */}
-      <Stat
-        className="xsm:hidden"
-        label="Số câu hỏi"
-        icon={faCircleQuestion}
-        color="#fca218"
-        value={example.num_question}
-      />
-      <Stat
-        label="Số lượt thi"
-        icon={faSquarePollVertical}
-        color="#2cb44c"
-        value={example.count_test}
-      />
-      <Stat
-        label="Lượt thích"
-        icon={faThumbsUp}
-        color="rgb(10, 143, 220)"
-        value={countLike}
-      />
-    </>
-  );
+  // Đề cũ có thể chưa gán ngành (sector = null); 0 tín chỉ → không hiện.
+  const sectorName = example.sector?.name;
+  const creditsText = example.credits > 0 ? `${example.credits} tín chỉ` : "";
+  const meta = [sectorName, creditsText].filter(Boolean).join(" · ");
+  // Điểm cao nhất của tôi (null / thiếu = chưa làm hoặc chưa đăng nhập).
+  const bestScore = example.user_action.best_score;
 
   const handleDelete = () => {
     popupWarning({
@@ -250,122 +220,159 @@ export default function CardExample({
         // Hover: nhấc card + bóng sâu hơn + viền cam nhạt.
         "transition-[translate,box-shadow,border-color] hover:-translate-y-1 hover:border-primary/40 hover:shadow-[0_0.75rem_1.75rem_-0.5rem_rgba(0,0,0,0.18)]",
         "motion-reduce:animate-none motion-reduce:transition-none motion-reduce:hover:translate-y-0",
-        "xsm:hover:translate-y-0 xsm:hover:border-disable xsm:hover:shadow-[0_1px_2px_rgba(0,0,0,0.06)] xsm:active:bg-theme/60",
+        "xsm:hover:translate-y-0 xsm:hover:border-disable xsm:hover:shadow-[0_1px_2px_rgba(0,0,0,0.05)] xsm:active:bg-theme/60",
         className,
       )}
       // Tối đa ~0.6s để danh sách dài không phải chờ.
       style={{ animationDelay: `${Math.min(index, 10) * 60}ms` }}
     >
-      <Link
-        href={ROUTES.previewExample(example.slug)}
-        className={thumbClass}
-        aria-label={example.name}
-      >
+      <div className={thumbClass}>
         <FallbackImage
           className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
-          alt={example.name}
+          alt=""
           width={620}
           height={349}
           src={example.image}
           fallback={siteImages.defaultCard}
         />
-        <span className="absolute top-2 right-2 rounded-full bg-black/55 px-2 py-0.5 text-xs font-medium text-white backdrop-blur-sm xsm:top-auto xsm:right-auto xsm:bottom-1.5 xsm:left-1.5 xsm:rounded-md xsm:px-1.5">
-          {example.num_question} câu
+        {/* Viền tối nhẹ phía dưới để nhãn số câu luôn đọc được trên mọi ảnh. */}
+        <span className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-linear-to-t from-black/45 to-transparent" />
+        <span className="absolute bottom-2 left-2 flex items-center gap-1 rounded-md bg-black/55 px-1.5 py-0.5 text-[0.6875rem] font-semibold text-white backdrop-blur-sm xsm:bottom-1.5 xsm:left-1.5">
+          <FontAwesomeIcon
+            className="text-[0.625rem]"
+            icon={faCircleQuestion}
+          />
+          <span className="text-[0.6875rem]">{example.num_question} câu</span>
         </span>
-        {/* Chỉ tác giả / quản trị thấy được đề bị ẩn */}
-        {example.hidden_at && (
+        {/* Đã làm đề này: hiện kèm điểm cao nhất của tôi. */}
+        {bestScore != null && (
           <span
-            className="absolute top-2 left-2 rounded-full bg-amber-500 px-2 py-0.5 text-xs font-semibold text-white shadow"
-            title={example.hidden_reason ?? "Đề đang bị quản trị ẩn"}
+            className="absolute top-2 right-2 flex items-center gap-1 rounded-md bg-emerald-600/90 px-1.5 py-0.5 text-[0.6875rem] font-semibold text-white shadow backdrop-blur-sm xsm:top-1.5 xsm:right-1.5"
+            title="Điểm cao nhất của bạn ở đề này"
           >
-            Đã bị ẩn
+            <FontAwesomeIcon className="text-[0.625rem]" icon={faCircleCheck} />
+            <span className="text-[0.6875rem] tabular-nums">
+              Đã làm ·{" "}
+              {bestScore.toLocaleString("vi-VN", { maximumFractionDigits: 2 })}
+            </span>
           </span>
         )}
-      </Link>
+        {/* Chỉ tác giả / quản trị thấy: đề bị ẩn, chờ duyệt, bị từ chối. */}
+        {(example.hidden_at ||
+          example.status === "pending" ||
+          example.status === "rejected") && (
+          <span className="absolute top-2 left-2 flex flex-col items-start gap-1 xsm:top-1.5 xsm:left-1.5">
+            {example.status === "pending" && (
+              <span
+                className="rounded-md bg-sky-600 px-1.5 py-0.5 text-[0.6875rem] font-semibold text-white shadow"
+                title="Đề sẽ hiện công khai sau khi được quản trị viên duyệt"
+              >
+                Chờ duyệt
+              </span>
+            )}
+            {example.status === "rejected" && (
+              <span
+                className="rounded-md bg-rose-600 px-1.5 py-0.5 text-[0.6875rem] font-semibold text-white shadow"
+                title={
+                  example.review_note
+                    ? `Lý do: ${example.review_note} — sửa đề để gửi duyệt lại`
+                    : "Sửa đề để gửi duyệt lại"
+                }
+              >
+                Bị từ chối
+              </span>
+            )}
+            {example.hidden_at && (
+              <span
+                className="rounded-md bg-amber-500 px-1.5 py-0.5 text-[0.6875rem] font-semibold text-white shadow"
+                title={example.hidden_reason ?? "Đề đang bị quản trị ẩn"}
+              >
+                Đã bị ẩn
+              </span>
+            )}
+          </span>
+        )}
+      </div>
 
-      <div className="flex flex-1 flex-col gap-2 p-3 xsm:min-w-0 xsm:gap-1 xsm:p-0">
+      <div className={bodyClass}>
         <h3
-          className="line-clamp-2 min-h-[2.5rem] text-sm leading-[1.25rem] font-semibold wrap-break-word xsm:min-h-0 xsm:text-[0.9375rem] xsm:leading-[1.3rem]"
+          className="line-clamp-2 min-h-[2.75rem] text-[0.9375rem] leading-[1.375rem] font-semibold wrap-break-word xsm:min-h-0 xsm:text-sm xsm:leading-5"
           title={example.name}
         >
+          {/* Link phủ cả card (after:inset-0) → bấm chỗ nào cũng vào đề. */}
           <Link
-            href={ROUTES.previewExample(example.slug)}
-            className="text-sm leading-[1.25rem] font-semibold transition-colors hover:text-primary xsm:text-[0.9375rem] xsm:leading-[1.3rem]"
+            href={ROUTES.examDetail(example.slug)}
+            className="text-[0.9375rem] leading-[1.375rem] font-semibold transition-colors group-hover:text-primary after:absolute after:inset-0 after:content-[''] xsm:text-sm xsm:leading-5"
           >
             {example.name}
           </Link>
         </h3>
 
-        {tags.length > 0 && (
-          <p className="hidden truncate text-xs text-text/55 xsm:block">
-            {tags.join(" · ")}
+        {/* Đề bị từ chối: tác giả thấy lý do để sửa rồi gửi lại. */}
+        {example.status === "rejected" && (
+          <p className="line-clamp-2 rounded-md bg-rose-500/10 px-2 py-1 text-xs text-rose-700 dark:text-rose-400">
+            {example.review_note
+              ? `Bị từ chối: ${example.review_note}`
+              : "Bị từ chối — sửa đề để gửi duyệt lại."}
           </p>
         )}
-        {tags.length > 0 && (
-          <div className="flex flex-wrap gap-1.5 xsm:hidden">
-            {tags.map((label) => (
-              <span
-                key={label}
-                className="max-w-[10rem] truncate rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-medium text-primary"
-              >
-                {label}
+
+        {/* Chip ngành (dài thì cắt bớt) + chip tín chỉ (luôn hiện đủ, 0 tín chỉ thì ẩn). */}
+        {meta && (
+          <div className="flex min-w-0 items-center gap-1.5" title={meta}>
+            {sectorName && (
+              <span className="min-w-0 truncate rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-medium text-primary xsm:px-2 xsm:text-[0.6875rem]">
+                {sectorName}
               </span>
-            ))}
+            )}
+            {creditsText && (
+              <span className="shrink-0 rounded-full bg-theme px-2.5 py-0.5 text-xs font-medium text-text/65 xsm:px-2 xsm:text-[0.6875rem]">
+                {creditsText}
+              </span>
+            )}
           </div>
         )}
 
-        <div className="mt-auto flex items-center justify-between gap-2 xsm:pt-1">
-          {!myExample ? (
-            <Link
-              className="flex min-w-0 items-center gap-2 hover:text-primary xsm:gap-1.5"
-              href={ROUTES.profile(example.user.uuid)}
-            >
-              <Avatar
-                className="xsm:h-5! xsm:w-5!"
-                url={example.user.avatar}
-                size={24}
-                framed={hasAvatarFrame(example.user.role)}
-              />
-              <span className="truncate text-xs font-medium">
-                {example.user.name}
-              </span>
-            </Link>
-          ) : (
-            <span />
-          )}
-          <span className="flex shrink-0 items-center gap-1.5 text-xs text-text/60 xsm:hidden">
-            <FontAwesomeIcon className="text-xs" icon={faClock} />
+        <div className="mt-auto flex items-center gap-3 pt-1 xsm:pt-0.5">
+          <Stat
+            label="Số lượt thi"
+            icon={faSquarePollVertical}
+            value={example.count_test}
+          />
+          <Stat label="Lượt thích" icon={faThumbsUp} value={countLike} />
+          <span className="ml-auto flex shrink-0 items-center gap-1 text-xs text-text/45 tabular-nums">
+            <FontAwesomeIcon className="text-[0.6875rem]" icon={faClock} />
             <span className="text-xs">{dateText}</span>
           </span>
         </div>
-
-        <div className="flex items-center gap-3 xsm:hidden">{stats}</div>
       </div>
 
       <div className={footerClass}>
-        {/* Mobile: ảnh + tên đã là link → thay nút "Xem đề thi" bằng các chỉ số. */}
-        <div className="hidden items-center gap-3 xsm:flex">
-          {stats}
-          <span className="flex items-center gap-1.5 text-xs text-text/60">
-            <FontAwesomeIcon className="text-xs" icon={faClock} />
-            <span className="text-xs">{dateText}</span>
-          </span>
-        </div>
-        <Button
-          className="h-7 rounded-lg px-2.5 xsm:hidden [&_*]:text-xs"
-          to={ROUTES.previewExample(example.slug)}
-          variant="primary"
-          leftIcon={faCirclePlay}
-        >
-          Xem đề thi
-        </Button>
+        {!myExample ? (
+          <Link
+            className="relative z-[1] flex min-w-0 items-center gap-2 text-text/75 transition-colors hover:text-primary"
+            href={ROUTES.profile(example.user.uuid)}
+          >
+            <Avatar
+              className="xsm:h-5! xsm:w-5!"
+              url={example.user.avatar}
+              size={24}
+              framed={hasAvatarFrame(example.user.role)}
+            />
+            <span className="truncate text-xs font-medium">
+              {example.user.name}
+            </span>
+          </Link>
+        ) : (
+          <span className="text-xs text-text/45">Đề của bạn</span>
+        )}
         {myExample ? (
-          <div className="flex items-center gap-1">
+          <div className="flex shrink-0 items-center gap-0.5">
             {/* Mobile không hỗ trợ sửa đề → ẩn lối vào. */}
             <TipButton content="Sửa đề thi" className="xsm:hidden">
               <Button
                 className={iconButtonClass}
-                to={ROUTES.editExample(example.slug)}
+                to={ROUTES.editExam(example.slug)}
                 icon={faPenToSquare}
                 iconColor="var(--primary)"
               />
@@ -380,7 +387,7 @@ export default function CardExample({
             </TipButton>
           </div>
         ) : (
-          <div className="flex items-center gap-1">
+          <div className="flex shrink-0 items-center gap-0.5">
             <TipButton content={isLike ? "Bỏ thích" : "Thích"}>
               <Button
                 className={cn(iconButtonClass, isLike && "bg-[#067eff]/10")}

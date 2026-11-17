@@ -2,7 +2,7 @@ import type { User, UserAction } from "./auth";
 
 export interface BaseExample {
   id: number;
-  /** Định danh trên URL / API: /preview/<slug>, /examples/<slug> */
+  /** Định danh trên URL / API: /exams/<slug> (web), /examples/<slug> (API) */
   slug: string;
   name: string;
   count_test: number;
@@ -18,6 +18,14 @@ export interface BaseExample {
   user_action: UserAction;
   /** Đề bị quản trị ẩn (chỉ tác giả / quản trị thấy). */
   hidden_at?: string | null;
+  /**
+   * Trạng thái duyệt: chờ duyệt / bị từ chối → chỉ tác giả và quản trị thấy.
+   * Thiếu = đã duyệt (API cũ).
+   */
+  status?: "approved" | "pending" | "rejected";
+  /** Lý do từ chối (quản trị ghi cho tác giả). */
+  review_note?: string | null;
+  reviewed_at?: string | null;
   hidden_reason?: string | null;
   /** Đề được ghim lên trang chủ. */
   pinned_at?: string | null;
@@ -28,6 +36,8 @@ export interface Example extends BaseExample {
 }
 export interface Contest extends Example {
   question: PartQuestion[];
+  /** Vé bắt đầu làm bài (server cấp khi mở đề) — gửi kèm khi nộp để được tính điểm. */
+  attempt_token?: string;
 }
 
 export interface Pagegination {

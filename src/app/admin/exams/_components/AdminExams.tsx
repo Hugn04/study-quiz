@@ -3,6 +3,8 @@
 import {
   faArrowDownWideShort,
   faArrowUpRightFromSquare,
+  faCircleXmark,
+  faClock,
   faEye,
   faEyeSlash,
   faLayerGroup,
@@ -72,6 +74,8 @@ const STATES = [
   { value: "visible", label: "Đang hiện", icon: faEye },
   { value: "hidden", label: "Đã ẩn", icon: faEyeSlash },
   { value: "pinned", label: "Đang ghim", icon: faThumbtack },
+  { value: "pending", label: "Chờ duyệt", icon: faClock },
+  { value: "rejected", label: "Bị từ chối", icon: faCircleXmark },
 ];
 
 /** Hộp nhập lý do khi ẩn đề (tác giả sẽ thấy lý do). */
@@ -167,7 +171,7 @@ function RowActions({
   return (
     <div className="flex items-center justify-end gap-1">
       <Link
-        href={ROUTES.previewExample(exam.slug)}
+        href={ROUTES.examDetail(exam.slug)}
         target="_blank"
         aria-label={`Xem đề ${exam.name}`}
         title="Xem trang đề"
@@ -183,7 +187,7 @@ function RowActions({
       >
         <FontAwesomeIcon icon={faPenToSquare} className="text-xs" />
       </Link>
-      {!exam.hidden_at && (
+      {!exam.hidden_at && (exam.status ?? "approved") === "approved" && (
         <button
           type="button"
           onClick={() => onTogglePin(exam)}
@@ -502,8 +506,27 @@ export default function AdminExams() {
                         <p className="mt-0.5 truncate text-xs text-text/50">
                           {exam.sector?.name ?? "Chưa chọn ngành"}
                         </p>
-                        {(exam.hidden_at || exam.pinned_at) && (
+                        {(exam.hidden_at ||
+                          exam.pinned_at ||
+                          exam.status === "pending" ||
+                          exam.status === "rejected") && (
                           <span className="mt-1 flex flex-wrap gap-1">
+                            {exam.status === "pending" && (
+                              <span className="rounded-full bg-sky-500/15 px-2 py-0.5 text-[0.6875rem] font-semibold text-sky-600 dark:text-sky-400">
+                                Chờ duyệt
+                              </span>
+                            )}
+                            {exam.status === "rejected" && (
+                              <span
+                                className="rounded-full bg-rose-500/12 px-2 py-0.5 text-[0.6875rem] font-semibold text-rose-600 dark:text-rose-400"
+                                title={exam.review_note ?? undefined}
+                              >
+                                Bị từ chối
+                                {exam.review_note
+                                  ? ` · ${exam.review_note}`
+                                  : ""}
+                              </span>
+                            )}
                             {exam.hidden_at && (
                               <span
                                 className="rounded-full bg-amber-500/15 px-2 py-0.5 text-[0.6875rem] font-semibold text-amber-600"

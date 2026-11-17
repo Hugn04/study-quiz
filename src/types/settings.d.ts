@@ -30,4 +30,6 @@ export interface SiteSettings {
   youtube_url: string | null;
   tiktok_url: string | null;
   announcement: Announcement | null;
+  /** Bật "Duyệt đề trước khi đăng" (đề người dùng thường tạo / sửa phải chờ duyệt). */
+  exam_approval?: boolean | null;
 }

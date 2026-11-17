@@ -25,14 +25,14 @@ const DEFAULT_ABOUT =
   "Nền tảng ôn thi trắc nghiệm miễn phí cho sinh viên Đại học Kinh doanh và Công nghệ Hà Nội: làm đề theo ngành, chấm điểm ngay, xem giải thích và ôn lại câu sai.";
 
 const EXPLORE = [
-  { label: "Tất cả đề thi", href: ROUTES.exam },
-  { label: "Đề mới nhất", href: `${ROUTES.exam}?sort=newest` },
-  { label: "Tạo đề thi", href: ROUTES.createExample },
+  { label: "Tất cả đề thi", href: ROUTES.exams },
+  { label: "Đề mới nhất", href: `${ROUTES.exams}?sort=newest` },
+  { label: "Tạo đề thi", href: ROUTES.createExam },
 ];
 
 const PERSONAL = [
-  { label: "Đề thi của tôi", href: ROUTES.myExam },
-  { label: "Đề yêu thích", href: ROUTES.favorite },
+  { label: "Đề thi của tôi", href: ROUTES.myExams },
+  { label: "Đề yêu thích", href: ROUTES.favorites },
   { label: "Trang cá nhân", href: ROUTES.profile("this") },
   { label: "Đổi mật khẩu", href: ROUTES.changePassword },
 ];
@@ -81,7 +81,7 @@ export default async function HomeFooter() {
   const sectors = (stats?.sectors ?? [])
     .filter((s) => s.examples_count > 0)
     .slice(0, 5)
-    .map((s) => ({ label: s.name, href: `${ROUTES.exam}?sector=${s.slug}` }));
+    .map((s) => ({ label: s.name, href: `${ROUTES.exams}?sector=${s.slug}` }));
 
   const socials = [
     { href: settings.facebook_url, icon: faFacebookF, label: "Facebook" },

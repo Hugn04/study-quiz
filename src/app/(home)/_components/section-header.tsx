@@ -85,7 +85,7 @@ export function LoadError({ label }: { label: string }) {
         Chưa tải được {label}. Vui lòng tải lại trang sau ít phút.
       </p>
       <Link
-        href={ROUTES.exam}
+        href={ROUTES.exams}
         className="shrink-0 text-sm font-semibold text-primary hover:underline"
       >
         Xem danh sách đề

@@ -5,6 +5,7 @@ import {
   faArrowLeft,
   faChartLine,
   faChartPie,
+  faClipboardCheck,
   faClockRotateLeft,
   faCloudArrowDown,
   faFileLines,
@@ -46,16 +47,24 @@ type NavItem = {
   administratorOnly?: boolean;
   /** Khớp chính xác đường dẫn (trang tổng quan). */
   exact?: boolean;
-  /** Hiện số báo lỗi đang mở. */
-  badge?: "reports";
+  /** Hiện số báo lỗi đang mở / số đề chờ duyệt. */
+  badge?: "reports" | "reviews";
 };
 
 /** Báo cho menu tải lại số báo lỗi (sau khi xử lý ở trang Báo lỗi). */
 export const REPORTS_CHANGED_EVENT = "admin:reports-changed";
+/** Báo cho menu tải lại số đề chờ duyệt (sau khi duyệt / từ chối). */
+export const REVIEWS_CHANGED_EVENT = "admin:reviews-changed";
 
 const NAV: NavItem[] = [
   { href: ROUTES.admin, label: "Tổng quan", icon: faChartPie, exact: true },
   { href: ROUTES.adminExams, label: "Đề thi", icon: faFileLines },
+  {
+    href: ROUTES.adminApprovals,
+    label: "Duyệt đề",
+    icon: faClipboardCheck,
+    badge: "reviews",
+  },
   {
     href: ROUTES.adminUsers,
     label: "Người dùng",
@@ -140,6 +149,7 @@ export default function AdminShell({ children }: { children: ReactNode }) {
   );
   const staff = isStaff(user?.role);
   const [openReports, setOpenReports] = useState(0);
+  const [pendingReviews, setPendingReviews] = useState(0);
   useEffect(() => {
     if (!staff) return;
     let cancelled = false;
@@ -148,11 +158,19 @@ export default function AdminShell({ children }: { children: ReactNode }) {
         .get<{ open: number }>("admin/reports/count")
         .then(({ data }) => !cancelled && setOpenReports(data.open))
         .catch(() => {});
+    const loadReviews = () =>
+      request
+        .get<{ pending: number }>("admin/examples/review-count")
+        .then(({ data }) => !cancelled && setPendingReviews(data.pending))
+        .catch(() => {});
     load();
+    loadReviews();
     window.addEventListener(REPORTS_CHANGED_EVENT, load);
+    window.addEventListener(REVIEWS_CHANGED_EVENT, loadReviews);
     return () => {
       cancelled = true;
       window.removeEventListener(REPORTS_CHANGED_EVENT, load);
+      window.removeEventListener(REVIEWS_CHANGED_EVENT, loadReviews);
     };
   }, [staff, pathname]);
 
@@ -202,6 +220,11 @@ export default function AdminShell({ children }: { children: ReactNode }) {
               {item.badge === "reports" && openReports > 0 && (
                 <span className="ml-auto rounded-full bg-rose-500 px-1.5 py-0.5 text-[0.6875rem] leading-none font-bold text-white tabular-nums xsm:ml-0">
                   {openReports > 99 ? "99+" : openReports}
+                </span>
+              )}
+              {item.badge === "reviews" && pendingReviews > 0 && (
+                <span className="ml-auto rounded-full bg-primary px-1.5 py-0.5 text-[0.6875rem] leading-none font-bold text-white tabular-nums xsm:ml-0">
+                  {pendingReviews > 99 ? "99+" : pendingReviews}
                 </span>
               )}
             </Link>

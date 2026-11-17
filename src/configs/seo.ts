@@ -97,7 +97,7 @@ type PageMetadataInput = {
   /** Tiêu đề đầy đủ, không gắn hậu tố (trang chủ). */
   absoluteTitle?: string;
   description?: string;
-  /** Đường dẫn chuẩn (canonical), vd "/example". */
+  /** Đường dẫn chuẩn (canonical), vd "/exams". */
   path?: string;
   image?: { url: string; width?: number; height?: number; alt?: string } | null;
   type?: "website" | "article" | "profile";

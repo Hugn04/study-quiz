@@ -37,7 +37,7 @@ const homeJsonLd = {
         "@type": "SearchAction",
         target: {
           "@type": "EntryPoint",
-          urlTemplate: `${absoluteUrl(ROUTES.exam)}?search={search_term_string}`,
+          urlTemplate: `${absoluteUrl(ROUTES.exams)}?search={search_term_string}`,
         },
         "query-input": "required name=search_term_string",
       },

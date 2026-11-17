@@ -172,6 +172,31 @@ input[type="number"]::-webkit-outer-spin-button {
   /* HugnQuiz */
   /* Chiều cao header — dùng chung cho header, drawer sidebar, vị trí toast. */
   --header-h: 3.5rem;
+  /* Đáy header tính từ mép trên màn hình (header + thanh thông báo nếu có — AnnouncementBar
+     ghi --announce-h lên <html>). Dùng cho phần tử fixed nằm ngay dưới header. */
+  --header-bottom: calc(var(--header-h) + var(--announce-h, 0px));
+
+  /*
+   * Thang z-index DÙNG CHUNG (thấp → cao). Dùng `z-(--z-…)`, không viết số tay để các lớp
+   * không giẫm lên nhau:
+   *  sticky      thanh dính trong nội dung (nút nộp bài, thanh công cụ soạn đề)
+   *  sidebar-*   sidebar (desktop rê chuột xòe ra phải đè nội dung) + lớp phủ mobile
+   *  header      header luôn trên sidebar / lớp phủ
+   *  fullscreen  soạn đề toàn màn hình — che cả header
+   *  decor       hiệu ứng trang trí (tuyết), không bắt chuột
+   *  modal       dialog / drawer và lớp phủ của nó — trên mọi thứ của trang
+   *  popover     popover / tooltip / dropdown — mở được cả bên trong modal
+   *  toast       thông báo — trên cùng
+   */
+  --z-sticky: 10;
+  --z-sidebar-backdrop: 30;
+  --z-sidebar: 35;
+  --z-header: 40;
+  --z-fullscreen: 50;
+  --z-decor: 60;
+  --z-modal: 100;
+  --z-popover: 110;
+  --z-toast: 200;
   --text-color: rgb(17, 24, 39);
   --disable-color: rgba(0, 0, 0, 0.12);
   --box-shadow:
@@ -343,7 +368,7 @@ html[data-exam-focus] [data-app-header] {
  * màu theo loại, nhiều toast xếp chồng (rê chuột để xòe ra). Màu loại ở `--toast-accent`.
  * ------------------------------------------------------------------------- */
 :root {
-  --toastify-z-index: 200; /* trên header (z-100) */
+  --toastify-z-index: var(--z-toast);
   --toastify-toast-width: 26rem;
   --toastify-toast-min-height: 3.25rem;
   --toastify-toast-padding: 0.625rem 0.625rem 0.625rem 0.75rem;

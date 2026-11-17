@@ -247,7 +247,7 @@ export default function Profile({
             </p>
             {isMyInfo && (
               <Button
-                to={ROUTES.createExample}
+                to={ROUTES.createExam}
                 variant="primary"
                 leftIcon={faPlus}
                 className="mt-5 rounded-full xsm:hidden"

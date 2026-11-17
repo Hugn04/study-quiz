@@ -23,7 +23,7 @@ import SelectField from "@/components/SelectField";
 
 import { fieldClass, formatNumber, Panel } from "../../_components/ui";
 
-type Source = "EDUQUIZ" | "PESTHUBT";
+type Source = "MAIN" | "PESTHUBT";
 
 type Row = {
   line: number;
@@ -36,7 +36,13 @@ type Row = {
 
 type Status =
   | { state: "running" }
-  | { state: "done"; slug: string; questions: number; images: number }
+  | {
+      state: "done";
+      slug: string;
+      questions: number;
+      images: number;
+      skippedImageQuestions: number;
+    }
   | { state: "skipped"; reason: string; slug?: string }
   | { state: "error"; reason: string };
 
@@ -49,8 +55,8 @@ const norm = (s: string) =>
     .trim();
 
 /**
- * Mỗi dòng: `key | ngành | tên đề` (ngành, tên đề không bắt buộc; ngăn cách bằng | hoặc tab).
- * Ngành nhận tên hoặc slug, không phân biệt dấu / hoa thường.
+ * Mỗi dòng: `key | tên đề | ngành` (ngăn cách bằng | hoặc tab). Tên đề bắt buộc; ngành
+ * không bắt buộc (trống = ngành mặc định), nhận tên hoặc slug, không phân biệt dấu / hoa thường.
  */
 function parse(text: string, sectors: Sector[], defaultSector: string): Row[] {
   const bySlug = new Map(sectors.map((s) => [s.slug, s]));
@@ -60,10 +66,8 @@ function parse(text: string, sectors: Sector[], defaultSector: string): Row[] {
   text.split(/\r?\n/).forEach((raw, i) => {
     const line = raw.trim();
     if (!line || line.startsWith("#")) return;
-    const [key = "", sectorText = "", ...rest] = line
-      .split(/\s*[|\t]\s*/)
-      .map((x) => x.trim());
-    const name = rest.join(" | ");
+    const cells = line.split(/\s*[|\t]\s*/).map((x) => x.trim());
+    const [key = "", name = "", sectorText = ""] = cells;
     const found = sectorText
       ? (bySlug.get(sectorText) ?? byName.get(norm(sectorText)))
       : bySlug.get(defaultSector);
@@ -75,6 +79,10 @@ function parse(text: string, sectors: Sector[], defaultSector: string): Row[] {
       name,
     };
     if (!/^[A-Za-z0-9_-]{1,50}$/.test(key)) row.error = "Key không hợp lệ";
+    else if (!name) row.error = "Thiếu tên đề";
+    else if (name.length > 255) row.error = "Tên đề dài quá 255 ký tự";
+    else if (cells.length > 3)
+      row.error = "Dư cột — mỗi dòng: key | tên đề | ngành";
     else if (!found)
       row.error = sectorText
         ? `Không có ngành "${sectorText}"`
@@ -86,18 +94,19 @@ function parse(text: string, sectors: Sector[], defaultSector: string): Row[] {
   return rows;
 }
 
-const EXAMPLE = `# key | ngành | tên đề (ngành, tên đề có thể bỏ trống)
-13995 | Đại cương | Tiếng Anh HA4
-20481 | cong-nghe-thong-tin
-31002`;
+const EXAMPLE = `# key | tên đề | ngành (ngành bỏ trống = ngành mặc định)
+13995 | Tiếng Anh HA4 | Đại cương
+20481 | Lập trình C cơ bản | cong-nghe-thong-tin
+31002 | Kinh tế vi mô`;
 
 /** Nhập nhiều đề: chạy lần lượt từng key, hiện kết quả từng dòng. */
 export default function BatchImport({ sectors }: { sectors: Sector[] }) {
-  const [source, setSource] = useState<Source>("EDUQUIZ");
+  const [source, setSource] = useState<Source>("MAIN");
   const [text, setText] = useState("");
   const [defaultSector, setDefaultSector] = useState("");
   const [credits, setCredits] = useState("3");
   const [maxImages, setMaxImages] = useState("5");
+  const [skipImageQuestions, setSkipImageQuestions] = useState(false);
   const [running, setRunning] = useState(false);
   const [statuses, setStatuses] = useState<Record<number, Status>>({});
   const stopRef = useRef(false);
@@ -125,16 +134,18 @@ export default function BatchImport({ sectors }: { sectors: Sector[] }) {
         const { data } = await request.post<{
           slug: string;
           questions: number;
+          skipped_image_questions?: number;
           images: { moved: number };
         }>(
-          "admin/import/eduquiz",
+          "admin/import/source",
           {
             key: row.key,
             source,
             sector: row.sector,
-            name: row.name || null,
+            name: row.name,
             credits: Number(credits) || 0,
             max_images: maxImages === "" ? null : Number(maxImages),
+            skip_image_questions: skipImageQuestions,
           },
           { timeout: 600_000 },
         );
@@ -143,6 +154,7 @@ export default function BatchImport({ sectors }: { sectors: Sector[] }) {
           slug: data.slug,
           questions: data.questions,
           images: data.images.moved,
+          skippedImageQuestions: data.skipped_image_questions ?? 0,
         };
       } catch (err) {
         const res = isAxiosError<{
@@ -173,7 +185,7 @@ export default function BatchImport({ sectors }: { sectors: Sector[] }) {
       <Panel title="Cài đặt">
         <div className="flex flex-col gap-4 p-5 xsm:p-4">
           <div className="flex rounded-xl bg-theme p-1">
-            {(["EDUQUIZ", "PESTHUBT"] as const).map((s) => (
+            {(["MAIN", "PESTHUBT"] as const).map((s) => (
               <button
                 key={s}
                 type="button"
@@ -187,7 +199,7 @@ export default function BatchImport({ sectors }: { sectors: Sector[] }) {
                     : "text-text/60 hover:text-text",
                 )}
               >
-                {s === "EDUQUIZ" ? "EduQuiz" : "PESTHUBT"}
+                {s === "MAIN" ? "Nguồn chính" : "PESTHUBT"}
               </button>
             ))}
           </div>
@@ -230,6 +242,22 @@ export default function BatchImport({ sectors }: { sectors: Sector[] }) {
               />
             </label>
           </div>
+          <label className="flex cursor-pointer items-start gap-2.5">
+            <input
+              type="checkbox"
+              checked={skipImageQuestions}
+              disabled={running}
+              onChange={(e) => setSkipImageQuestions(e.target.checked)}
+              className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer accent-primary"
+            />
+            <span className="flex flex-col gap-0.5">
+              <span className="text-sm font-medium">Bỏ các câu có ảnh</span>
+              <span className="text-xs text-text/55">
+                Câu có ảnh ở câu hỏi hoặc đáp án sẽ không được nhập; giới hạn
+                ảnh / đề chỉ tính trên các câu còn lại.
+              </span>
+            </span>
+          </label>
           <p className="text-xs text-text/55">
             Đề có nhiều ảnh hơn mức này sẽ bị bỏ qua. Đề đã nhập trước đó cũng
             tự bỏ qua để không bị trùng. Ảnh trong đề được chuyển về Cloudinary.
@@ -300,9 +328,9 @@ export default function BatchImport({ sectors }: { sectors: Sector[] }) {
             />
             <p className="mt-1.5 text-xs text-text/50">
               Mỗi dòng một đề:{" "}
-              <code className="text-xs">key | ngành | tên đề</code>. Ngành ghi
-              tên hoặc slug; bỏ trống thì dùng ngành mặc định. Dòng bắt đầu bằng
-              # được bỏ qua.
+              <code className="text-xs">key | tên đề | ngành</code>. Tên đề bắt
+              buộc. Ngành ghi tên hoặc slug; bỏ trống thì dùng ngành mặc định.
+              Dòng bắt đầu bằng # được bỏ qua.
             </p>
           </div>
         </Panel>
@@ -358,6 +386,8 @@ export default function BatchImport({ sectors }: { sectors: Sector[] }) {
                           <span className="text-xs">
                             {st.questions} câu
                             {st.images > 0 && ` · ${st.images} ảnh`}
+                            {st.skippedImageQuestions > 0 &&
+                              ` · bỏ ${st.skippedImageQuestions} câu có ảnh`}
                           </span>
                           <FontAwesomeIcon
                             icon={faArrowUpRightFromSquare}

@@ -179,7 +179,7 @@ export default function Hero() {
             )}
           >
             <Link
-              href={ROUTES.exam}
+              href={ROUTES.exams}
               className={cn(
                 actionBtn,
                 "group bg-primary text-white shadow-[0_0.75rem_2rem_color-mix(in_srgb,var(--primary)_35%,transparent)] hover:shadow-[0_1rem_2.5rem_color-mix(in_srgb,var(--primary)_45%,transparent)]",

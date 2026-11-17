@@ -31,7 +31,7 @@ function TooltipContent({
         sideOffset={sideOffset}
         className={cn(
           // Giống style tippy bản cũ: nền màu chữ, chữ màu nền.
-          "z-50 rounded-lg bg-text px-2 py-1 text-sm text-surface animate-in fade-in-0 zoom-in-95 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95",
+          "z-(--z-popover) rounded-lg bg-text px-2 py-1 text-sm text-surface animate-in fade-in-0 zoom-in-95 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95",
           className,
         )}
         {...props}

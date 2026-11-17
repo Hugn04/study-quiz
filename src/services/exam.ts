@@ -3,11 +3,12 @@ import { cache } from "react";
 import { serverGet } from "@/fetches/serverRequest";
 import type { ExamPreview, MyScore, Score } from "@/types/exam";
 
-/** `examples` công khai; 2 loại còn lại là của người dùng đang đăng nhập. */
+/** `examples` công khai; các loại còn lại là của người dùng đang đăng nhập. */
 export type ExamListUrl =
   | "examples"
   | "users/me/examples"
-  | "users/me/favorites";
+  | "users/me/favorites"
+  | "users/me/done-examples";
 
 /**
  * Dữ liệu trang xem trước đề (API công khai: khách + Google xem được; đã đăng nhập thì có

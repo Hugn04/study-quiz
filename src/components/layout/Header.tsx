@@ -93,8 +93,8 @@ function AuthSync() {
 
 const NAV_LINKS = [
   { title: "Trang chủ", to: ROUTES.home },
-  { title: "Đề thi", to: ROUTES.exam },
-  { title: "Đề thi của tôi", to: ROUTES.myExam },
+  { title: "Đề thi", to: ROUTES.exams },
+  { title: "Đề thi của tôi", to: ROUTES.myExams },
 ];
 
 function NavLinks({ pathname }: { pathname?: string }) {
@@ -240,7 +240,7 @@ export default function Header({ navBar, onToggleSideBar }: HeaderProps) {
   return (
     <header
       data-app-header
-      className="relative z-100 flex h-(--header-h) w-full flex-none items-center justify-between border-b border-solid border-disable bg-surface px-6 xsm:px-3"
+      className="relative z-(--z-header) flex h-(--header-h) w-full flex-none items-center justify-between border-b border-solid border-disable bg-surface px-6 xsm:px-3"
     >
       <Suspense fallback={null}>
         <AuthSync />
@@ -300,7 +300,7 @@ export default function Header({ navBar, onToggleSideBar }: HeaderProps) {
           <>
             {user.can_create_exams !== false && (
               <Button
-                to={ROUTES.createExample}
+                to={ROUTES.createExam}
                 className="rounded-full xsm:hidden!"
                 leftIcon={faSquarePlus}
                 variant="primary"

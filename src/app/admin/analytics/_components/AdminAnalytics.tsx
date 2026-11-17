@@ -447,7 +447,7 @@ export default function AdminAnalytics() {
                     >
                       <td className="max-w-0 px-5 py-2.5">
                         <Link
-                          href={ROUTES.previewExample(r.slug)}
+                          href={ROUTES.examDetail(r.slug)}
                           target="_blank"
                           className="block truncate text-sm font-medium hover:text-primary"
                         >

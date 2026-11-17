@@ -263,7 +263,7 @@ export default function AdminReports() {
                     </span>
                     {r.example ? (
                       <Link
-                        href={ROUTES.previewExample(r.example.slug)}
+                        href={ROUTES.examDetail(r.example.slug)}
                         target="_blank"
                         className="truncate text-sm font-semibold hover:text-primary"
                       >
@@ -352,7 +352,7 @@ export default function AdminReports() {
                   )}
                   {r.example && (
                     <Link
-                      href={ROUTES.previewExample(r.example.slug)}
+                      href={ROUTES.examDetail(r.example.slug)}
                       target="_blank"
                       className="flex h-9 items-center justify-center gap-2 px-3 text-xs text-text/55 hover:text-primary"
                     >

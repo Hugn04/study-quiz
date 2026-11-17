@@ -22,7 +22,7 @@ const DialogOverlay = React.forwardRef<
     ref={ref}
     className={cn(
       // Nền mờ: hiện dần khi mở, mờ đi nhanh hơn khi đóng.
-      "fixed inset-0 z-50 bg-black/50 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:duration-200 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:duration-150",
+      "fixed inset-0 z-(--z-modal) bg-black/50 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:duration-200 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:duration-150",
       className,
     )}
     {...props}
@@ -42,7 +42,7 @@ const DialogContent = React.forwardRef<
         // Căn giữa bằng `translate`; animation chạy trên `transform` nên chỉ dùng
         // fade + zoom + trượt nhẹ — KHÔNG dùng slide-in-from-left-1/2 / top-[48%]
         // (cộng dồn với translate → popup bay chéo từ góc trên trái).
-        "fixed top-[50%] left-[50%] z-50 grid w-full max-w-lg translate-x-[-50%] translate-y-[-50%] gap-4 border bg-background p-6 shadow-[0_24px_48px_-12px_rgba(0,0,0,0.3)] sm:rounded-lg",
+        "fixed top-[50%] left-[50%] z-(--z-modal) grid w-full max-w-lg translate-x-[-50%] translate-y-[-50%] gap-4 border bg-background p-6 shadow-[0_24px_48px_-12px_rgba(0,0,0,0.3)] sm:rounded-lg",
         "data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 data-[state=open]:slide-in-from-bottom-2 data-[state=open]:duration-200 data-[state=open]:ease-out",
         "data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=closed]:duration-150 data-[state=closed]:ease-in",
         "motion-reduce:animate-none",
@@ -52,7 +52,8 @@ const DialogContent = React.forwardRef<
     >
       {children}
       {/* Mobile: nới vùng bấm (padding bù lại vị trí → icon vẫn ở chỗ cũ). */}
-      <DialogPrimitive.Close className="absolute right-4 top-4 rounded-sm opacity-70 xsm:right-2 xsm:top-2 xsm:p-2 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none data-[state=open]:bg-accent data-[state=open]:text-muted-foreground">
+      {/* z-10: luôn trên phần tử sticky bên trong nội dung dialog (vd tiêu đề dính). */}
+      <DialogPrimitive.Close className="absolute right-4 top-4 z-10 rounded-sm opacity-70 xsm:right-2 xsm:top-2 xsm:p-2 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none data-[state=open]:bg-accent data-[state=open]:text-muted-foreground">
         <X className="h-4 w-4" />
         <span className="sr-only">Close</span>
       </DialogPrimitive.Close>

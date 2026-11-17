@@ -66,6 +66,9 @@ type PageExampleProps = {
   initialSectors?: Sector[] | null;
 };
 
+/** Danh sách cố định thứ tự (đề làm gần nhất lên đầu) → ẩn ô sắp xếp. */
+const isSortable = (url: ExamListUrl) => url !== "users/me/done-examples";
+
 /** Gõ xong bao lâu mới tìm. */
 const SEARCH_DEBOUNCE = 400;
 
@@ -162,10 +165,12 @@ function FilterGroup({
 function FilterDrawerBody({
   query,
   sectorList,
+  sortable,
   onApply,
 }: {
   query: ExamQuery;
   sectorList: Sector[];
+  sortable: boolean;
   onApply: (filter: DrawerFilter) => void;
 }) {
   const [draft, setDraft] = useState<DrawerFilter>({
@@ -223,19 +228,21 @@ function FilterDrawerBody({
           </div>
         </FilterGroup>
 
-        <FilterGroup title="Sắp xếp">
-          <div className="flex flex-wrap gap-2">
-            {SORT_OPTIONS.map((o) => (
-              <OptionChip
-                key={o.key}
-                selected={draft.sort === o.key}
-                onClick={() => patch({ sort: o.key })}
-              >
-                {o.name}
-              </OptionChip>
-            ))}
-          </div>
-        </FilterGroup>
+        {sortable && (
+          <FilterGroup title="Sắp xếp">
+            <div className="flex flex-wrap gap-2">
+              {SORT_OPTIONS.map((o) => (
+                <OptionChip
+                  key={o.key}
+                  selected={draft.sort === o.key}
+                  onClick={() => patch({ sort: o.key })}
+                >
+                  {o.name}
+                </OptionChip>
+              ))}
+            </div>
+          </FilterGroup>
+        )}
       </div>
 
       <DrawerFooter className="flex-row gap-2 border-t border-solid border-disable px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
@@ -270,12 +277,14 @@ function FilterDrawer({
   onOpenChange,
   query,
   sectorList,
+  sortable,
   onApply,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   query: ExamQuery;
   sectorList: Sector[];
+  sortable: boolean;
   onApply: (filter: DrawerFilter) => void;
 }) {
   return (
@@ -295,6 +304,7 @@ function FilterDrawer({
         <FilterDrawerBody
           query={query}
           sectorList={sectorList}
+          sortable={sortable}
           onApply={onApply}
         />
       </DrawerContent>
@@ -636,7 +646,7 @@ export function ExamListSkeleton() {
   );
 }
 
-/** Danh sách đề thi có lọc + phân trang (dùng cho /example, /myexam, /my-favorite). */
+/** Danh sách đề thi có lọc + phân trang (dùng cho /exams, /my-exams, /favorites). */
 export default function PageExample({
   url = "users/me/favorites",
   initialData = null,
@@ -748,11 +758,12 @@ export default function PageExample({
   const currentSector = sectorList.find((s) => s.slug === query.sector);
   const currentSize = findSize(query.size);
   const filtered = isFiltered(query);
+  const sortable = isSortable(url);
   // Số bộ lọc trong drawer đang khác mặc định (không tính ô tìm kiếm).
   const activeCount =
     Number(!!query.sector) +
     Number(!!query.size) +
-    Number(query.sort !== DEFAULT_SORT);
+    Number(sortable && query.sort !== DEFAULT_SORT);
 
   /** Áp dụng bộ lọc từ drawer → dựng lại dropdown desktop cho khớp URL. */
   const applyDrawer = (patch: DrawerFilter) => {
@@ -843,15 +854,17 @@ export default function PageExample({
             render={(item) => item.name}
             onSelect={(item) => updateQuery({ size: item?.key ?? "" })}
           />
-          <Select<SortOption>
-            key={`sort-${resetKey}`}
-            className="w-48"
-            items={[...SORT_OPTIONS]}
-            defaultValue={findSort(query.sort)}
-            placeholder="Sắp xếp"
-            render={(item) => item.name}
-            onSelect={(item) => item && updateQuery({ sort: item.key })}
-          />
+          {sortable && (
+            <Select<SortOption>
+              key={`sort-${resetKey}`}
+              className="w-48"
+              items={[...SORT_OPTIONS]}
+              defaultValue={findSort(query.sort)}
+              placeholder="Sắp xếp"
+              render={(item) => item.name}
+              onSelect={(item) => item && updateQuery({ sort: item.key })}
+            />
+          )}
         </div>
       </div>
 
@@ -939,6 +952,7 @@ export default function PageExample({
         onOpenChange={setDrawerOpen}
         query={query}
         sectorList={sectorList}
+        sortable={sortable}
         onApply={applyDrawer}
       />
     </div>

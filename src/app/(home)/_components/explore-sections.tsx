@@ -104,14 +104,14 @@ export async function SectorsSection() {
             ? `${stats.examples} đề thi với ${stats.questions} câu hỏi, chia theo từng ngành của trường.`
             : "Đề thi chia theo từng ngành của trường."
         }
-        href={ROUTES.exam}
+        href={ROUTES.exams}
       />
       {!stats && <LoadError label="danh sách ngành" />}
       <div className="grid grid-cols-4 gap-4 xsm:grid-cols-2 xsm:gap-3">
         {shown.map((sector, i) => (
           <Reveal key={sector.slug} delay={i * 60} from="scale">
             <Link
-              href={`${ROUTES.exam}?sector=${sector.slug}`}
+              href={`${ROUTES.exams}?sector=${sector.slug}`}
               className="group flex h-full items-center gap-4 rounded-2xl border border-solid border-disable bg-surface p-4 text-text transition-[border-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-[0_0.75rem_2rem_rgba(0,0,0,0.08)] xsm:gap-2.5 xsm:rounded-xl xsm:p-3"
             >
               <span
@@ -156,7 +156,7 @@ export async function LatestSection() {
         eyebrow="Mới cập nhật"
         title="Đề thi mới nhất"
         description="Các đề vừa được thêm vào hệ thống — cập nhật theo chương trình học mới."
-        href={`${ROUTES.exam}?sort=newest`}
+        href={`${ROUTES.exams}?sort=newest`}
       />
       {res ? <LatestGrid items={items} /> : <LoadError label="đề mới" />}
     </HomeSection>
@@ -258,7 +258,7 @@ export function CtaSection() {
             </div>
             <div className="flex shrink-0 gap-3 xsm:w-full xsm:flex-col">
               <Link
-                href={ROUTES.exam}
+                href={ROUTES.exams}
                 className="group inline-flex h-12 items-center justify-center gap-2 rounded-full bg-white px-7 font-semibold text-primary shadow-[0_0.5rem_1.5rem_rgba(0,0,0,0.12)] transition-transform hover:-translate-y-0.5"
               >
                 Vào làm đề
@@ -268,7 +268,7 @@ export function CtaSection() {
                 />
               </Link>
               <Link
-                href={ROUTES.createExample}
+                href={ROUTES.createExam}
                 className="inline-flex h-12 items-center justify-center rounded-full border border-solid border-white/60 px-7 font-semibold text-white transition-colors hover:bg-white/15"
               >
                 Tạo đề của bạn

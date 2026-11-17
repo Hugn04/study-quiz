@@ -8,11 +8,13 @@ import {
   faXmark,
 } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { useEffect, useEffectEvent } from "react";
 import {
   cssTransition,
   ToastContainer,
   type CloseButtonProps,
   type IconProps,
+  type ToastTransitionProps,
 } from "react-toastify";
 
 /** Biểu tượng trắng trong vòng tròn màu loại (màu ở `--toast-accent`, globals.css). */
@@ -49,11 +51,27 @@ function CloseButton({ closeToast }: CloseButtonProps) {
 }
 
 /** Trượt xuống + phóng nhẹ khi hiện, mờ dần khi tắt (keyframes trong globals.css). */
-const Pop = cssTransition({
+const PopBase = cssTransition({
   enter: "app-toast-enter",
   exit: "app-toast-exit",
   collapseDuration: 200,
 });
+
+/**
+ * Như PopBase nhưng bắt đầu đếm giờ tự tắt NGAY khi toast xuất hiện.
+ *
+ * Mặc định react-toastify chỉ gọi `playToast` khi animation vào kết thúc (animationend).
+ * Toast cập nhật trước lúc đó (vd `toast.loading` → `toast.update` khi request trả về
+ * nhanh) bị React ghi đè className → mất class animation, không có animationend → toast
+ * đứng yên mãi không tắt.
+ */
+function Pop(props: ToastTransitionProps) {
+  const play = useEffectEvent(() => props.playToast());
+  useEffect(() => {
+    play();
+  }, []);
+  return <PopBase {...props} />;
+}
 
 /**
  * ToastContainer dùng chung: giữa phía trên (dưới header), nhiều toast xếp chồng gọn —
