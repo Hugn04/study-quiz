@@ -462,9 +462,10 @@ html[data-exam-focus] [data-app-header] {
   font-size: 0.75rem;
 }
 
-/* Không dùng thanh tiến trình (gọn hơn); toast tự tắt, rê chuột để giữ lại. */
+/* Không hiện thanh tiến trình (gọn hơn) nhưng KHÔNG được display:none: thư viện tự tắt
+   toast khi animation của thanh này chạy xong (animationend). Ẩn bằng visibility. */
 .Toastify__progress-bar--wrp {
-  display: none;
+  visibility: hidden;
 }
 
 /* Hiệu ứng vào: trượt xuống + phóng nhẹ; ra: mờ dần + thu nhỏ. */

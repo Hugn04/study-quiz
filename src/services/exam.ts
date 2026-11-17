@@ -14,12 +14,12 @@ export type ExamListUrl =
  * thêm điểm của tôi / trạng thái thích). Bọc `cache` để `generateMetadata` và page dùng chung
  * 1 lần gọi trong cùng request.
  */
-export const getExamPreview = cache(async (subject: string) => {
+export const getExamPreview = cache(async (slug: string) => {
   const [scoreRes, exam] = await Promise.all([
     serverGet<{ scores: Score[]; user_score: MyScore | null }>(
-      `examples/${subject}/leaderboard`,
+      `examples/${slug}/leaderboard`,
     ),
-    serverGet<ExamPreview>(`examples/${subject}/preview`),
+    serverGet<ExamPreview>(`examples/${slug}/preview`),
   ]);
   if (!exam) return null;
   return {

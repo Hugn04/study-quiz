@@ -18,7 +18,7 @@ import type { ExamPreview } from "@/types/exam";
 
 import PreviewExample from "./_components/PreviewExample";
 
-type Props = { params: Promise<{ subject: string }> };
+type Props = { params: Promise<{ slug: string }> };
 
 const nf = new Intl.NumberFormat("vi-VN");
 
@@ -36,8 +36,8 @@ function describe(exam: ExamPreview) {
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { subject } = await params;
-  const data = await getExamPreview(subject);
+  const { slug } = await params;
+  const data = await getExamPreview(slug);
   if (!data)
     return { title: "Không tìm thấy đề thi", robots: { index: false } };
 
@@ -123,8 +123,8 @@ function examJsonLd(exam: ExamPreview) {
 }
 
 async function PreviewData({ params }: Props) {
-  const { subject } = await params;
-  const initialData = await getExamPreview(subject);
+  const { slug } = await params;
+  const initialData = await getExamPreview(slug);
   if (!initialData) notFound();
   return (
     <>

@@ -17,7 +17,7 @@ import ExamEditor, {
 } from "@/components/exam-editor/ExamEditor";
 
 export default function EditExample() {
-  const { subject } = useParams<{ subject: string }>();
+  const { slug } = useParams<{ slug: string }>();
   const { user } = useAuth();
   const { showToast } = useGlobalContext();
   const router = useRouter();
@@ -27,7 +27,7 @@ export default function EditExample() {
     const fetchData = async () => {
       try {
         const { data: contest } = await request.get<Contest>(
-          `examples/${subject}`,
+          `examples/${slug}`,
         );
         // API chi tiết đề dùng chung cho mọi người → tự kiểm tra quyền sửa ở client
         // (server vẫn chặn PUT nếu không phải chủ đề).
@@ -49,7 +49,7 @@ export default function EditExample() {
     fetchData();
     // Chỉ tải lại khi đổi đề.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [subject]);
+  }, [slug]);
 
   if (!initial) {
     return (
@@ -60,7 +60,7 @@ export default function EditExample() {
   }
 
   const handleSave = async (values: ExamEditorValues) => {
-    await request.put(`examples/${subject}`, {
+    await request.put(`examples/${slug}`, {
       name: values.name,
       sector: values.sector,
       credits: values.credits,
@@ -71,5 +71,5 @@ export default function EditExample() {
   };
 
   // key: đổi đề → dựng lại editor với dữ liệu mới.
-  return <ExamEditor key={subject} initial={initial} onSave={handleSave} />;
+  return <ExamEditor key={slug} initial={initial} onSave={handleSave} />;
 }

@@ -154,7 +154,7 @@ export default function Contest() {
   const [loadError, setLoadError] = useState(false);
   const [example, setExample] = useState<Example>();
   const searchParams = useSearchParams();
-  const { subject } = useParams<{ subject: string }>();
+  const { slug } = useParams<{ slug: string }>();
   const timeRef = useRef<TimeRef>(null);
 
   const [isLike, setIsLike] = useState(false);
@@ -271,7 +271,7 @@ export default function Contest() {
     timeRef.current?.restart();
   };
 
-  const fetchExample = () => request.get<ContestData>(`examples/${subject}`);
+  const fetchExample = () => request.get<ContestData>(`examples/${slug}`);
 
   const applyExample = (data: ContestData) => {
     const newExample = extractExample(data);
@@ -309,7 +309,7 @@ export default function Contest() {
         setLoadError(true);
       });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- refetch khi đổi đề / query
-  }, [searchParams, subject]);
+  }, [searchParams, slug]);
 
   // Đề tải xong (lúc <Time> vừa render) → bắt đầu lượt + đếm giờ.
   useEffect(() => {
@@ -549,7 +549,7 @@ export default function Contest() {
               label="Sao chép liên kết"
               onClick={() =>
                 copyTextToClipboard(
-                  `${ENV.DOMAIN}${ROUTES.previewExample(example?.slug ?? subject)}`,
+                  `${ENV.DOMAIN}${ROUTES.previewExample(example?.slug ?? slug)}`,
                 )
               }
             >

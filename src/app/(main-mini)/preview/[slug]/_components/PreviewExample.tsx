@@ -138,7 +138,7 @@ export default function PreviewExample({
   initialData?: PreviewInitialData;
 }) {
   const { images: siteImages } = useSiteSettings();
-  const { subject } = useParams<{ subject: string }>();
+  const { slug } = useParams<{ slug: string }>();
   const { user } = useAuth();
 
   const [scores, setScores] = useState<Score[]>(initialData?.scores ?? []);
@@ -151,16 +151,16 @@ export default function PreviewExample({
   const [notFoundExam, setNotFoundExam] = useState(false);
   const [showAllRank, setShowAllRank] = useState(false);
   // Đề đã có dữ liệu (từ server) → không fetch lại lần đầu.
-  const loadedSubject = useRef<string | null>(initialData ? subject : null);
+  const loadedSlug = useRef<string | null>(initialData ? slug : null);
 
   useEffect(() => {
-    if (loadedSubject.current === subject) return;
-    loadedSubject.current = subject;
+    if (loadedSlug.current === slug) return;
+    loadedSlug.current = slug;
     const fetchData = async () => {
       try {
         const [scoreRes, examRes] = await Promise.all([
-          request.get(`examples/${subject}/leaderboard`),
-          request.get<ExamPreview>(`examples/${subject}/preview`),
+          request.get(`examples/${slug}/leaderboard`),
+          request.get<ExamPreview>(`examples/${slug}/preview`),
         ]);
         setScores(scoreRes.data.scores);
         setMyScore(scoreRes.data.user_score);
@@ -171,7 +171,7 @@ export default function PreviewExample({
       }
     };
     fetchData();
-  }, [subject]);
+  }, [slug]);
 
   if (notFoundExam) notFound();
   if (!example) {
@@ -296,7 +296,7 @@ export default function PreviewExample({
           {/* Mobile: các nút chuyển xuống thanh dính đáy màn hình. */}
           <div className="mt-auto flex flex-wrap items-center gap-2 xsm:hidden">
             <PopupStart
-              slug={subject}
+              slug={slug}
               examName={example.name}
               numQuestion={example.num_question}
             >
@@ -313,7 +313,7 @@ export default function PreviewExample({
             {/* Mobile không hỗ trợ sửa đề → ẩn nút. */}
             {isOwner && (
               <Link
-                href={ROUTES.editExample(subject)}
+                href={ROUTES.editExample(slug)}
                 className="flex h-11 items-center gap-2 rounded-lg border border-solid border-disable bg-surface px-4 text-text transition-colors hover:bg-theme xsm:hidden"
               >
                 <FontAwesomeIcon className="text-sm" icon={faPenToSquare} />
@@ -495,7 +495,7 @@ export default function PreviewExample({
           <FontAwesomeIcon className="text-sm" icon={faLink} />
         </button>
         <PopupStart
-          slug={subject}
+          slug={slug}
           examName={example.name}
           numQuestion={example.num_question}
           className="h-11 flex-1 justify-center rounded-xl"

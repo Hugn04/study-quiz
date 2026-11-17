@@ -7,11 +7,11 @@ const ROUTES = {
   editExample(slug?: string) {
     return slug !== undefined
       ? `/myexam/${slug}/edit`
-      : "/myexam/[subject]/edit";
+      : "/myexam/[slug]/edit";
   },
   test: "/test",
   conTest(slug?: string) {
-    return slug !== undefined ? `/exam/${slug}` : "/exam/[subject]";
+    return slug !== undefined ? `/exam/${slug}` : "/exam/[slug]";
   },
   myExam: "/myexam",
   createExample: "/myexam/create-example",
@@ -22,7 +22,7 @@ const ROUTES = {
   favorite: "/my-favorite",
   changePassword: "/change-password",
   previewExample(slug?: string) {
-    return slug !== undefined ? `/preview/${slug}` : "/preview/[subject]";
+    return slug !== undefined ? `/preview/${slug}` : "/preview/[slug]";
   },
   admin: "/admin",
   adminExams: "/admin/exams",
