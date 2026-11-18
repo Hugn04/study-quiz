@@ -46,6 +46,7 @@ import CsvGuide from "./CsvGuide";
 import ExamPreview from "./ExamPreview";
 
 const TEMPLATE_URL = "/templates/mau-nhap-de-thi.csv";
+const GUIDE_URL = "/templates/huong-dan-csv-cho-ai.md";
 const CSV_EXT = /\.(csv|tsv|txt)$/i;
 const MAX_FILE_MB = 20;
 const MAX_ERRORS_SHOWN = 50;
@@ -286,14 +287,26 @@ export default function CsvImport({ sectors }: { sectors: Sector[] }) {
         <Panel
           title="1. File CSV"
           extra={
-            <a
-              href={TEMPLATE_URL}
-              download
-              className="flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline"
-            >
-              <FontAwesomeIcon icon={faFileArrowDown} className="text-xs" />
-              <span className="text-xs">Tải file mẫu</span>
-            </a>
+            <span className="flex items-center gap-3">
+              <a
+                href={TEMPLATE_URL}
+                download
+                className="flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline"
+              >
+                <FontAwesomeIcon icon={faFileArrowDown} className="text-xs" />
+                <span className="text-xs">File mẫu</span>
+              </a>
+              {/* Đặc tả đầy đủ để đưa cho AI / script tạo file CSV. */}
+              <a
+                href={GUIDE_URL}
+                download
+                title="Đặc tả định dạng CSV — đưa cho AI để tạo file đúng chuẩn"
+                className="flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline"
+              >
+                <FontAwesomeIcon icon={faFileArrowDown} className="text-xs" />
+                <span className="text-xs">Hướng dẫn cho AI</span>
+              </a>
+            </span>
           }
         >
           <div className="flex flex-col gap-3 p-5 xsm:p-4">

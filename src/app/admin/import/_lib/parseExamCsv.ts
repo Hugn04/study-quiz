@@ -5,11 +5,14 @@ import type { QuestionType } from "@/types/exam";
  * phần). Định dạng: xem file mẫu public/templates/mau-nhap-de-thi.csv và phần hướng dẫn trên
  * trang Lấy đề → File CSV.
  *
+ * Mọi câu là câu MỘT ĐÁP ÁN (trắc nghiệm chọn 1).
+ *
  * Cột nhận theo TÊN tiêu đề (không phân biệt dấu / hoa thường, thứ tự tuỳ ý):
- *   Phần · Dạng câu · Câu hỏi · Đáp án A, B, C… · Đáp án đúng · Giải thích · Điểm
+ *   Phần · Câu hỏi · Đáp án A, B, C… (bao nhiêu cột cũng được, tối đa MAX_OPTIONS) ·
+ *   Đáp án đúng · Giải thích · Điểm
  * Nhiều đề trong 1 file (không bắt buộc): cột Đề (tên đề) · Ngành · Tín chỉ. Ô Đề / Phần
  * để trống = dùng giá trị của dòng trên; các dòng cùng tên đề gộp vào một đề.
- * Backend vẫn kiểm tra lại toàn bộ (ExampleRequest + quy tắc từng dạng câu).
+ * Backend vẫn kiểm tra lại toàn bộ (ExampleRequest).
  */
 
 export type CsvCell = string | null | undefined;
@@ -17,7 +20,6 @@ export type CsvCell = string | null | undefined;
 export type CsvAnswer = {
   option: string;
   is_correct: boolean;
-  meta?: { match: string };
 };
 
 export type CsvQuestion = {
@@ -64,6 +66,8 @@ export type CsvParseResult = {
 export const MAX_EXAM_QUESTIONS = 2000;
 export const MAX_FILE_QUESTIONS = 50000;
 export const MAX_FILE_EXAMS = 500;
+/** Số đáp án tối đa mỗi câu (khớp giới hạn của server). */
+export const MAX_OPTIONS = 50;
 
 /** Bỏ dấu, chữ thường, chỉ giữ chữ + số: "Đáp án đúng" → "dapandung". */
 const norm = (value: string) =>
@@ -73,36 +77,6 @@ const norm = (value: string) =>
     .replace(/đ/gi, "d")
     .toLowerCase()
     .replace(/[^a-z0-9]/g, "");
-
-const TYPE_ALIASES: Record<string, QuestionType> = {
-  motdapan: "single_choice",
-  single: "single_choice",
-  singlechoice: "single_choice",
-  nhieudapan: "multiple_choice",
-  multiple: "multiple_choice",
-  multiplechoice: "multiple_choice",
-  dungsai: "true_false",
-  truefalse: "true_false",
-  diendapan: "fill_blank",
-  dien: "fill_blank",
-  fillblank: "fill_blank",
-  sapxep: "ordering",
-  ordering: "ordering",
-  ghepcap: "matching",
-  matching: "matching",
-};
-
-const TRUE_WORDS = new Set(["dung", "d", "true", "t", "a", "1", "yes", "co"]);
-const FALSE_WORDS = new Set([
-  "sai",
-  "s",
-  "false",
-  "f",
-  "b",
-  "0",
-  "no",
-  "khong",
-]);
 
 /** Giá trị ô → chuỗi đã gọt khoảng trắng, xuống dòng chuẩn hoá về \n. */
 const text = (cell: CsvCell): string =>
@@ -119,7 +93,6 @@ const toHtml = (value: string) =>
 
 type Columns = {
   part?: number;
-  type?: number;
   question: number;
   /** [chữ cái hiển thị, chỉ số cột] theo thứ tự trong file. */
   answers: [string, number][];
@@ -146,14 +119,10 @@ function findHeader(
     };
     const answers: [string, number][] = [];
     keys.forEach((key, i) => {
-      // "Đáp án A" / "Đáp án 1" (không lấy "Đáp án đúng").
-      const m = key.match(/^dapan([a-z]|\d{1,2})$/);
-      if (m) {
-        const label = /\d/.test(m[1])
-          ? String.fromCharCode(64 + Number(m[1]))
-          : m[1].toUpperCase();
-        answers.push([label, i]);
-      }
+      // "Đáp án A" / "Đáp án 1" / "Phương án A" / "Lựa chọn A" / chỉ "A"
+      // (không lấy "Đáp án đúng").
+      const m = key.match(/^(?:dapan|phuongan|luachon)?([a-z]|\d{1,2})$/);
+      if (m) answers.push([toLabel(m[1]), i]);
     });
     return {
       index: r,
@@ -161,8 +130,7 @@ function findHeader(
         question,
         answers,
         part: find("phan", "tenphan"),
-        type: find("dangcau", "dang", "loaicau", "loai"),
-        correct: find("dapandung", "dung"),
+        correct: find("dapandung", "dung", "dapan"),
         explanation: find("giaithich"),
         points: find("diem"),
         exam: find("de", "tende", "dethi", "tendethi"),
@@ -174,91 +142,67 @@ function findHeader(
   return null;
 }
 
-/** 1 dòng (đã tách ô) → câu hỏi, hoặc thông báo lỗi. */
+/** "a" → "A", "2" → "B" (cột / đáp án đánh số). */
+const toLabel = (raw: string) =>
+  /^\d+$/.test(raw) ? String.fromCharCode(64 + Number(raw)) : raw.toUpperCase();
+
+/**
+ * Ô "Đáp án đúng" → chữ cái của đáp án đúng. Nhận: "B", "b", "2", "B.", "(B)", "Đáp án B",
+ * "Câu B", hoặc ghi nguyên NỘI DUNG đáp án đúng (hay gặp khi cào dữ liệu).
+ * Nhiều đáp án ("A, C") → lỗi (chỉ hỗ trợ câu một đáp án).
+ */
+function correctLabel(
+  raw: string,
+  options: (readonly [string, string])[],
+): string | { error: string } {
+  if (!raw) return { error: 'Chưa ghi "Đáp án đúng" (vd: B).' };
+  const labels = options.map(([label]) => label);
+
+  const key = norm(raw).replace(/^(dapandung|dapan|phuongan|luachon|cau)/, "");
+  if (/^([a-z]|\d{1,2})$/.test(key)) {
+    const label = toLabel(key);
+    return labels.includes(label)
+      ? label
+      : {
+          error: `Đáp án đúng "${raw}" không có trong các cột đáp án đã điền.`,
+        };
+  }
+  // Nhiều chữ cái: "A, C" / "A C" (có dấu tách) hoặc "AC" (vài chữ đều là cột đáp án đã điền)
+  // → không hỗ trợ. Chữ thường như "Paris" thì coi là nội dung đáp án (xử lý bên dưới).
+  const trimmed = raw.trim();
+  const separated = /^[a-z](?:[\s,;/+&]+[a-z])+$/i.test(trimmed);
+  const glued =
+    /^[a-z]{2,4}$/i.test(trimmed) &&
+    [...trimmed.toUpperCase()].every((c) => labels.includes(c)) &&
+    !options.some(([, value]) => norm(value) === norm(trimmed));
+  if (separated || glued) {
+    return {
+      error: `Chỉ hỗ trợ câu một đáp án — "Đáp án đúng" chỉ ghi 1 chữ cái (đang ghi "${raw}").`,
+    };
+  }
+  // Ghi nguyên nội dung đáp án đúng.
+  const want = norm(raw);
+  const match = options.filter(([, value]) => norm(value) === want);
+  if (match.length === 1) return match[0][0];
+  return {
+    error:
+      match.length > 1
+        ? `Đáp án đúng "${raw}" trùng nội dung với nhiều đáp án — ghi chữ cái (A, B…).`
+        : `Không hiểu "Đáp án đúng" = "${raw}" — ghi chữ cái (A, B…) hoặc đúng nội dung một đáp án.`,
+  };
+}
+
+/** 1 dòng (đã tách ô) → câu một đáp án, hoặc thông báo lỗi. */
 function buildQuestion(
   options: (readonly [string, string])[],
   correctRaw: string,
-  typeRaw: string,
   pointsRaw: string,
 ): { type: QuestionType; answers: CsvAnswer[]; points?: number } | string {
-  const correctLetters = correctRaw
-    .toUpperCase()
-    .split(/[\s,;/+&]+/)
-    .filter(Boolean);
-
-  let type: QuestionType | undefined = typeRaw
-    ? TYPE_ALIASES[norm(typeRaw)]
-    : undefined;
-  if (typeRaw && !type) return `Dạng câu "${typeRaw}" không hợp lệ.`;
-  // Không ghi dạng: "Đúng/Sai" ở cột đáp án đúng mà không có lựa chọn → câu Đúng / Sai.
-  if (!type) {
-    const word = norm(correctRaw);
-    if (options.length === 0 && (word === "dung" || word === "sai")) {
-      type = "true_false";
-    } else {
-      type = correctLetters.length > 1 ? "multiple_choice" : "single_choice";
-    }
-  }
-
-  const answers: CsvAnswer[] = [];
-  switch (type) {
-    case "single_choice":
-    case "multiple_choice": {
-      if (options.length < 2) return "Cần ít nhất 2 đáp án.";
-      if (correctLetters.length === 0)
-        return 'Chưa ghi "Đáp án đúng" (vd: A hoặc A, C).';
-      const labels = options.map(([label]) => label);
-      const unknown = correctLetters.filter((l) => !labels.includes(l));
-      if (unknown.length)
-        return `Đáp án đúng "${unknown.join(", ")}" không có trong các cột đáp án đã điền.`;
-      if (type === "single_choice" && correctLetters.length > 1)
-        return 'Câu "Một đáp án" chỉ được có 1 đáp án đúng — đổi Dạng câu thành "Nhiều đáp án".';
-      for (const [label, value] of options) {
-        answers.push({
-          option: toHtml(value),
-          is_correct: correctLetters.includes(label),
-        });
-      }
-      break;
-    }
-    case "true_false": {
-      const word = norm(correctRaw);
-      const isTrue = TRUE_WORDS.has(word);
-      if (!isTrue && !FALSE_WORDS.has(word))
-        return 'Câu Đúng/Sai: cột "Đáp án đúng" ghi Đúng hoặc Sai.';
-      answers.push(
-        { option: "Đúng", is_correct: isTrue },
-        { option: "Sai", is_correct: !isTrue },
-      );
-      break;
-    }
-    case "fill_blank":
-    case "ordering":
-      if (type === "fill_blank" && options.length < 1)
-        return "Cần ít nhất 1 đáp án được chấp nhận.";
-      if (type === "ordering" && options.length < 2)
-        return "Cần ít nhất 2 mục để sắp xếp.";
-      for (const [, value] of options) {
-        answers.push({ option: toHtml(value), is_correct: true });
-      }
-      break;
-    case "matching": {
-      if (options.length < 2) return "Cần ít nhất 2 cặp để ghép.";
-      for (const [label, value] of options) {
-        const cut = value.indexOf("|");
-        const left = cut < 0 ? "" : value.slice(0, cut).trim();
-        const right = cut < 0 ? "" : value.slice(cut + 1).trim();
-        if (!left || !right)
-          return `Đáp án ${label}: cặp ghép phải có dạng "vế trái | vế phải".`;
-        answers.push({
-          option: toHtml(left),
-          is_correct: true,
-          meta: { match: right },
-        });
-      }
-      break;
-    }
-  }
+  if (options.length < 2) return "Cần ít nhất 2 đáp án.";
+  if (options.length > MAX_OPTIONS)
+    return `Tối đa ${MAX_OPTIONS} đáp án mỗi câu.`;
+  const correct = correctLabel(correctRaw, options);
+  if (typeof correct !== "string") return correct.error;
 
   let points: number | undefined;
   if (pointsRaw) {
@@ -266,7 +210,14 @@ function buildQuestion(
     if (!Number.isFinite(points) || points < 0.25 || points > 100)
       return `Điểm "${pointsRaw}" không hợp lệ (từ 0.25 đến 100).`;
   }
-  return { type, answers, points };
+  return {
+    type: "single_choice",
+    answers: options.map(([label, value]) => ({
+      option: toHtml(value),
+      is_correct: label === correct,
+    })),
+    points,
+  };
 }
 
 export function parseExamCsv(rows: CsvCell[][]): CsvParseResult {
@@ -383,12 +334,7 @@ export function parseExamCsv(rows: CsvCell[][]): CsvParseResult {
       break;
     }
 
-    const built = buildQuestion(
-      options,
-      correctRaw,
-      at(columns.type),
-      at(columns.points),
-    );
+    const built = buildQuestion(options, correctRaw, at(columns.points));
     if (typeof built === "string") {
       failExam(built);
       continue;

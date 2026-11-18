@@ -1,27 +1,20 @@
-/** Cách điền file CSV nhập đề (cột + từng dạng câu). */
+/** Cách điền file CSV nhập đề (mọi câu là câu một đáp án). */
 const COLUMNS: [string, string][] = [
   ["Câu hỏi", "Bắt buộc. Nội dung câu hỏi."],
-  ["Đáp án A, B, C…", "Mỗi cột một đáp án, thêm cột nếu cần (Đáp án E, F…)."],
+  [
+    "Đáp án A, B, C…",
+    "Mỗi cột một đáp án — cần bao nhiêu thêm bấy nhiêu cột (Đáp án E, F, G…), câu nào ít đáp án thì để trống cột thừa. Tên cột cũng có thể là A, B, C… hoặc Đáp án 1, 2, 3….",
+  ],
   [
     "Đáp án đúng",
-    "Chữ cái đáp án đúng: A hoặc A, C. Câu Đúng/Sai ghi Đúng / Sai.",
+    "Chữ cái của đáp án đúng: A, b, 2, B.… hoặc ghi nguyên nội dung đáp án đúng.",
   ],
-  ["Dạng câu", "Không bắt buộc — bỏ trống thì tự nhận Một / Nhiều đáp án."],
   ["Phần", "Tên phần trong đề; bỏ trống = giống dòng trên."],
   ["Giải thích · Điểm", "Không bắt buộc. Điểm từ 0.25 đến 100 (mặc định 1)."],
   [
     "Đề · Ngành · Tín chỉ",
     "Nhiều đề trong 1 file: ghi tên đề ở dòng đầu mỗi đề; bỏ trống = giống dòng trên.",
   ],
-];
-
-const TYPES: [string, string][] = [
-  ["Một đáp án", "≥ 2 đáp án, Đáp án đúng ghi 1 chữ cái."],
-  ["Nhiều đáp án", "≥ 2 đáp án, Đáp án đúng ghi nhiều chữ cái: A, C."],
-  ["Đúng/Sai", "Không điền cột đáp án; Đáp án đúng ghi Đúng hoặc Sai."],
-  ["Điền đáp án", "Mỗi cột đáp án là một cách viết được chấp nhận."],
-  ["Sắp xếp", "Điền các mục theo đúng thứ tự; khi làm bài sẽ được xáo."],
-  ["Ghép cặp", 'Mỗi ô một cặp dạng "vế trái | vế phải".'],
 ];
 
 export default function CsvGuide() {
@@ -31,6 +24,10 @@ export default function CsvGuide() {
         Cách điền file CSV
       </summary>
       <div className="mt-2.5 flex flex-col gap-3">
+        <p className="text-xs leading-relaxed text-text/65">
+          Mỗi dòng là một câu <b className="text-xs text-text">một đáp án</b>{" "}
+          (chọn 1 trong các đáp án).
+        </p>
         <dl className="flex flex-col gap-1.5">
           {COLUMNS.map(([name, desc]) => (
             <div key={name} className="text-xs leading-relaxed">
@@ -39,14 +36,6 @@ export default function CsvGuide() {
             </div>
           ))}
         </dl>
-        <div className="flex flex-col gap-1.5">
-          <p className="text-xs font-semibold">Dạng câu (cột Dạng câu)</p>
-          {TYPES.map(([name, desc]) => (
-            <p key={name} className="text-xs leading-relaxed text-text/65">
-              <b className="text-xs text-text">{name}</b> — {desc}
-            </p>
-          ))}
-        </div>
         <p className="text-xs leading-relaxed text-text/55">
           Lưu file dạng CSV UTF-8, phân cách bằng dấu phẩy, chấm phẩy hoặc tab.
           Ô có dấu phẩy, xuống dòng hay ngoặc kép phải đặt trong ngoặc kép.

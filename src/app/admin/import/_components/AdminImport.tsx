@@ -179,7 +179,7 @@ export default function AdminImport() {
         title="Lấy đề"
         description={
           mode === "csv"
-            ? "Nhập đề từ file CSV theo file mẫu: mỗi dòng 1 câu, hỗ trợ đủ 6 dạng câu, nhiều đề trong 1 file."
+            ? "Nhập đề từ file CSV theo file mẫu: mỗi dòng 1 câu một đáp án (bao nhiêu đáp án cũng được), nhiều đề trong 1 file."
             : "Lấy đề từ Nguồn chính / PESTHUBT theo key rồi tạo thành đề thi của bạn."
         }
         actions={

@@ -5,18 +5,12 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
 import { stripHtml } from "@/configs/seo";
 import { cn } from "@/lib/utils";
-import type { QuestionType } from "@/types/exam";
-import { typeInfo } from "@/utils/questionTypes";
 
 import { formatNumber } from "../../_components/ui";
 import type { CsvExam } from "../_lib/parseExamCsv";
 
 const PREVIEW_PER_PART = 5;
-const MARKED_TYPES: QuestionType[] = [
-  "single_choice",
-  "multiple_choice",
-  "true_false",
-];
+const label = (i: number) => String.fromCharCode(65 + i);
 
 /** Thống kê + vài câu đầu mỗi phần của 1 đề đọc từ file. */
 export default function ExamPreview({ exam }: { exam: CsvExam }) {
@@ -29,14 +23,6 @@ export default function ExamPreview({ exam }: { exam: CsvExam }) {
         <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
           {formatNumber(exam.total)} câu hợp lệ
         </span>
-        {Object.entries(exam.byType).map(([type, count]) => (
-          <span
-            key={type}
-            className="rounded-full bg-theme px-3 py-1 text-xs text-text/70"
-          >
-            {typeInfo(type as QuestionType).label}: {formatNumber(count)}
-          </span>
-        ))}
       </div>
 
       {exam.parts.map((part, pi) => (
@@ -57,8 +43,8 @@ export default function ExamPreview({ exam }: { exam: CsvExam }) {
                   <span className="text-xs text-text/45">
                     Câu {qi + 1} · dòng {q.row}
                   </span>
-                  <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[0.6875rem] font-medium text-primary">
-                    {typeInfo(q.type).label}
+                  <span className="text-xs text-text/45">
+                    · {q.answers.length} đáp án
                   </span>
                   {q.points !== undefined && (
                     <span className="rounded-full bg-theme px-2 py-0.5 text-[0.6875rem] text-text/70">
@@ -71,8 +57,7 @@ export default function ExamPreview({ exam }: { exam: CsvExam }) {
                 </p>
                 <ul className="mt-2 grid grid-cols-2 gap-1.5 xsm:grid-cols-1">
                   {q.answers.map((a, ai) => {
-                    // Một / Nhiều đáp án, Đúng/Sai: tô đáp án đúng; dạng khác hiện bình thường.
-                    const mark = a.is_correct && MARKED_TYPES.includes(q.type);
+                    const mark = a.is_correct;
                     return (
                       <li
                         key={ai}
@@ -89,13 +74,8 @@ export default function ExamPreview({ exam }: { exam: CsvExam }) {
                             className="mt-0.5 text-[0.625rem]"
                           />
                         )}
-                        {q.type === "ordering" && (
-                          <b className="text-xs">{ai + 1}.</b>
-                        )}
-                        <span className="text-xs">
-                          {stripHtml(a.option)}
-                          {a.meta?.match && ` → ${a.meta.match}`}
-                        </span>
+                        <b className="text-xs">{label(ai)}.</b>
+                        <span className="text-xs">{stripHtml(a.option)}</span>
                       </li>
                     );
                   })}
