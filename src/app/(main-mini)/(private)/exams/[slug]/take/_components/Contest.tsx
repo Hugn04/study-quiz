@@ -700,7 +700,7 @@ export default function Contest() {
           className={cn(
             panel,
             // 2.5rem = lề trên + dưới của trang (py-5); --header-bottom gồm cả thanh thông báo.
-            "sticky top-5 flex h-[calc(100dvh-var(--header-bottom)-2.5rem)] min-h-[24rem] w-[20rem] shrink-0 flex-col p-5 xsm:hidden",
+            "sticky top-[calc(var(--sticky-top)+1.25rem)] flex h-[calc(100dvh-var(--header-bottom)-2.5rem)] min-h-[24rem] w-[20rem] shrink-0 flex-col p-5 xsm:hidden",
           )}
         >
           <h2 className="mb-3 flex items-center gap-2 font-semibold">

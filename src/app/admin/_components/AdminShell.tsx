@@ -190,9 +190,15 @@ export default function AdminShell({ children }: { children: ReactNode }) {
     item.exact ? pathname === item.href : pathname.startsWith(item.href);
 
   return (
-    <div className="flex h-full min-h-0 w-full bg-theme text-text xsm:flex-col">
+    <div
+      className="flex w-full flex-1 bg-theme text-text xsm:flex-col"
+      // Không có header của app → phần tử sticky bám ngay dưới thanh thông báo.
+      style={
+        { "--sticky-top": "var(--announce-h, 0px)" } as React.CSSProperties
+      }
+    >
       {/* ---------- Thanh điều hướng ---------- */}
-      <aside className="flex w-[15rem] shrink-0 flex-col border-r border-solid border-disable bg-surface xsm:w-full xsm:border-r-0 xsm:border-b">
+      <aside className="sticky top-[var(--announce-h,0px)] flex h-[calc(100dvh-var(--announce-h,0px))] w-[15rem] shrink-0 flex-col self-start overflow-y-auto border-r border-solid border-disable bg-surface xsm:static xsm:h-auto xsm:w-full xsm:border-r-0 xsm:border-b">
         <div className="flex items-center gap-3 px-5 pt-6 pb-5 xsm:px-4 xsm:pt-4 xsm:pb-3">
           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-linear-to-br from-primary to-amber-500 text-white shadow-[0_0.5rem_1.25rem_color-mix(in_srgb,var(--primary)_35%,transparent)]">
             <FontAwesomeIcon icon={faShieldHalved} />
@@ -252,7 +258,7 @@ export default function AdminShell({ children }: { children: ReactNode }) {
       </aside>
 
       {/* ---------- Nội dung ---------- */}
-      <main className="min-h-0 min-w-0 flex-1 overflow-y-auto">
+      <main className="min-w-0 flex-1">
         <div className="mx-auto w-full max-w-[72rem] px-8 py-7 xsm:px-3 xsm:py-4">
           {children}
         </div>

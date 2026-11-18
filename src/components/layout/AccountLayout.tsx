@@ -40,7 +40,7 @@ export default function AccountLayout({ children }: { children: ReactNode }) {
   }, [pathname, router, user]);
 
   return (
-    <div className="relative flex-1 overflow-auto bg-theme text-text">
+    <div className="relative flex flex-1 flex-col bg-theme text-text">
       {/* Nền trang trí: hai đốm màu cam mờ. */}
       <div
         aria-hidden
@@ -51,7 +51,7 @@ export default function AccountLayout({ children }: { children: ReactNode }) {
         className="pointer-events-none fixed -right-32 -bottom-48 h-[28rem] w-[28rem] rounded-full bg-primary/15 blur-[7rem]"
       />
 
-      <div className="relative mx-auto flex min-h-full w-full max-w-[72rem] items-center justify-between gap-16 px-10 py-12 xsm:flex-col xsm:justify-start xsm:gap-6 xsm:px-4 xsm:py-8">
+      <div className="relative mx-auto flex w-full max-w-[72rem] flex-1 items-center justify-between gap-16 px-10 py-12 xsm:flex-col xsm:justify-start xsm:gap-6 xsm:px-4 xsm:py-8">
         <section className="flex max-w-[34rem] flex-col gap-6 xsm:items-center xsm:gap-3 xsm:text-center">
           <Link
             href={ROUTES.home}

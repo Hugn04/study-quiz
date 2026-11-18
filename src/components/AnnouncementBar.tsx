@@ -101,7 +101,8 @@ export default function AnnouncementBar() {
       ref={trackHeight}
       role="status"
       className={cn(
-        "relative flex shrink-0 items-center justify-center gap-2 px-10 py-2 text-center text-sm font-medium xsm:px-9 xsm:text-left",
+        // Dính đầu trang cùng header (header nằm ngay dưới, top = --announce-h).
+        "sticky top-0 z-(--z-header) flex shrink-0 items-center justify-center gap-2 px-10 py-2 text-center text-sm font-medium xsm:px-9 xsm:text-left",
         tone.className,
       )}
     >

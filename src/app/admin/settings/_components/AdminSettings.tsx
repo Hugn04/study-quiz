@@ -566,7 +566,7 @@ export default function AdminSettings() {
         </div>
 
         {/* ---------- Xem trước ---------- */}
-        <div className="sticky top-0 xsm:static">
+        <div className="sticky top-[calc(var(--sticky-top)+1rem)] xsm:static">
           <Panel
             title="Xem trước"
             extra={

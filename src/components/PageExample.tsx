@@ -288,7 +288,7 @@ function FilterDrawer({
   onApply: (filter: DrawerFilter) => void;
 }) {
   return (
-    // body là flex h-dvh overflow-hidden → không scale nền.
+    // Không scale nền khi mở drawer.
     <Drawer
       open={open}
       onOpenChange={onOpenChange}
@@ -313,15 +313,17 @@ function FilterDrawer({
 }
 
 // Dùng chung cho bản thật và skeleton → skeleton luôn khớp kích thước, không giật layout.
+// Thanh lọc dính ngay dưới header khi cuộn trang.
 const FILTER_BAR_CLASS =
-  "flex flex-wrap items-center gap-3 border-b border-solid border-disable px-6 py-4 xsm:flex-nowrap xsm:gap-2 xsm:px-3 xsm:py-3";
+  "sticky top-(--sticky-top) z-(--z-sticky) flex flex-wrap items-center gap-3 border-b border-solid border-disable bg-surface px-6 py-4 xsm:flex-nowrap xsm:gap-2 xsm:px-3 xsm:py-3";
 const SEARCH_BOX_CLASS =
   "relative flex min-w-[14rem] flex-1 items-center xlg:basis-full xsm:min-w-0 xsm:basis-auto";
 const RESULT_ROW_CLASS =
   "flex flex-wrap items-center gap-2 px-6 pt-5 xsm:px-4 xsm:pt-4";
 // Mobile: chừa vùng an toàn đáy (thanh home iOS).
+// Phân trang dính đáy màn hình khi cuộn trang.
 const PAGINATION_CLASS =
-  "flex w-full items-center justify-center gap-1.5 border-t border-solid border-disable bg-surface px-8 py-1.5 xsm:justify-between xsm:px-3 xsm:pb-[max(0.375rem,env(safe-area-inset-bottom))]";
+  "sticky bottom-0 z-(--z-sticky) flex w-full items-center justify-center gap-1.5 border-t border-solid border-disable bg-surface px-8 py-1.5 xsm:justify-between xsm:px-3 xsm:pb-[max(0.375rem,env(safe-area-inset-bottom))]";
 
 const pageButtonClass =
   "flex h-8 min-w-8 cursor-pointer items-center justify-center rounded-lg px-2 text-sm font-medium transition-colors disabled:cursor-default xsm:h-9 xsm:min-w-9";
@@ -436,7 +438,7 @@ function PagePicker({
 
   if (isMobile) {
     return (
-      // body là flex h-dvh overflow-hidden → không scale nền.
+      // Không scale nền khi mở drawer.
       <Drawer open={open} onOpenChange={setOpen} shouldScaleBackground={false}>
         <DrawerTrigger asChild>{children}</DrawerTrigger>
         <DrawerContent className="max-h-[80dvh] rounded-t-2xl border-disable bg-surface text-text">
@@ -611,7 +613,7 @@ function ExamGridSkeleton() {
 /** Skeleton cả trang danh sách (lúc stream SSR): thanh lọc, dòng kết quả, lưới, phân trang. */
 export function ExamListSkeleton() {
   return (
-    <div className="flex h-full w-full flex-1 flex-col overflow-hidden bg-surface shadow-[0_0.625rem_0.625rem_0.25rem_rgba(0,0,0,0.04)]">
+    <div className="flex w-full flex-1 flex-col bg-surface shadow-[0_0.625rem_0.625rem_0.25rem_rgba(0,0,0,0.04)]">
       <div className={FILTER_BAR_CLASS}>
         <div className={cn(SEARCH_BOX_CLASS, "h-11", skeletonBar)} />
         <div
@@ -626,7 +628,7 @@ export function ExamListSkeleton() {
           <div className={cn("h-11 w-48", skeletonBar)} />
         </div>
       </div>
-      <div className="flex-1 overflow-hidden bg-theme [scrollbar-gutter:stable_both-edges]">
+      <div className="flex-1 bg-theme">
         <div className={RESULT_ROW_CLASS}>
           <div className={cn("h-5 w-24", skeletonBar)} />
         </div>
@@ -727,15 +729,13 @@ export default function PageExample({
   // Truy vấn đã có dữ liệu: lúc đầu là truy vấn server đã render (nếu có SSR).
   const key = queryKey(query, currentPage);
   const loadedKey = useRef<string | null>(initialData ? key : null);
-  // body không cuộn (h-dvh overflow-hidden) → vùng cuộn thật là khung danh sách.
-  const listRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     // Gọi API khi đổi bộ lọc hoặc trang; bỏ qua nếu đã có dữ liệu cho đúng truy vấn đó
     // (dữ liệu SSR, hoặc effect chạy lại 2 lần ở StrictMode).
     if (loadedKey.current === key) return;
     loadedKey.current = key;
-    // Đổi bộ lọc / trang → về đầu danh sách.
-    listRef.current?.scrollTo({ top: 0 });
+    // Đổi bộ lọc / trang → về đầu trang (trang cuộn bằng body).
+    if (window.scrollY > 0) window.scrollTo({ top: 0 });
     getExample(currentPage);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
@@ -772,7 +772,7 @@ export default function PageExample({
   };
 
   return (
-    <div className="flex h-full w-full flex-1 flex-col overflow-hidden bg-surface shadow-[0_0.625rem_0.625rem_0.25rem_rgba(0,0,0,0.04)]">
+    <div className="flex w-full flex-1 flex-col bg-surface shadow-[0_0.625rem_0.625rem_0.25rem_rgba(0,0,0,0.04)]">
       {/* ---------- Thanh lọc ---------- */}
       {/* Mobile: 1 hàng gọn (ô tìm kiếm + nút Bộ lọc), các dropdown chuyển vào drawer. */}
       <div className={FILTER_BAR_CLASS}>
@@ -868,11 +868,7 @@ export default function PageExample({
         </div>
       </div>
 
-      {/* Chừa chỗ thanh cuộn cả 2 bên → lưới card luôn nằm giữa, không nhảy khi có/không cuộn. */}
-      <div
-        ref={listRef}
-        className="flex-1 overflow-auto bg-theme [scrollbar-gutter:stable_both-edges]"
-      >
+      <div className="flex-1 bg-theme">
         {/* ---------- Kết quả + bộ lọc đang bật ---------- */}
         {(filtered || page.total > 0) && (
           <div className={RESULT_ROW_CLASS}>

@@ -17,7 +17,7 @@ export default function HomeLayout({ children }: { children: ReactNode }) {
       <div className="hidden xsm:block">
         <SideBar stateSideBar={stateSideBar} onClose={close} />
       </div>
-      <main className="flex-1 overflow-auto">{children}</main>
+      <main className="flex min-w-0 flex-1 flex-col">{children}</main>
     </>
   );
 }

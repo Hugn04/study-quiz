@@ -240,7 +240,7 @@ export default function Header({ navBar, onToggleSideBar }: HeaderProps) {
   return (
     <header
       data-app-header
-      className="relative z-(--z-header) flex h-(--header-h) w-full flex-none items-center justify-between border-b border-solid border-disable bg-surface px-6 xsm:px-3"
+      className="sticky top-[var(--announce-h,0px)] z-(--z-header) flex h-(--header-h) w-full flex-none items-center justify-between border-b border-solid border-disable bg-surface px-6 xsm:px-3"
     >
       <Suspense fallback={null}>
         <AuthSync />

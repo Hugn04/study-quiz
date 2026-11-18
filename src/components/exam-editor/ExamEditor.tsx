@@ -516,7 +516,7 @@ export default function ExamEditor({
       onKeyDown={handleKeyDown}
     >
       {/* Thanh trên cùng: luôn thấy nút Lưu. */}
-      <div className="sticky top-0 z-(--z-sticky) flex items-center justify-between gap-4 border-b border-solid border-disable bg-surface/90 px-6 py-3 backdrop-blur xsm:gap-2 xsm:px-3 xsm:py-2.5">
+      <div className="sticky top-(--sticky-top) z-(--z-sticky) flex items-center justify-between gap-4 border-b border-solid border-disable bg-surface/90 px-6 py-3 backdrop-blur xsm:gap-2 xsm:px-3 xsm:py-2.5">
         <div className="flex min-w-0 items-center gap-3 xsm:gap-1.5">
           <button
             type="button"
@@ -727,7 +727,7 @@ export default function ExamEditor({
                 "flex flex-col gap-3",
                 focusMode
                   ? "h-full min-h-0 xlg:max-h-[40dvh] xsm:gap-2"
-                  : "sticky top-20 xlg:static",
+                  : "sticky top-[calc(var(--sticky-top)+5rem)] xlg:static",
               )}
             >
               {focusMode && (

@@ -86,7 +86,7 @@ export default async function RootLayout({
         <ThemeScript />
         {primaryCss && <style>{primaryCss}</style>}
       </head>
-      <body className="flex h-dvh w-full flex-col overflow-hidden">
+      <body className="flex min-h-dvh w-full flex-col">
         <SiteSettingsProvider initial={settings}>
           {/* usePathname() ở route động cần Suspense (Cache Components). */}
           <Suspense fallback={null}>

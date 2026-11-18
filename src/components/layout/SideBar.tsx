@@ -112,7 +112,8 @@ function SideBarView({
       />
       <div
         className={cn(
-          "relative z-(--z-sidebar) h-full w-[17.5rem]",
+          // Desktop: dính dưới header, cao bằng phần màn hình còn lại (trang cuộn bằng body).
+          "sticky top-(--header-bottom) z-(--z-sidebar) h-[calc(100dvh-var(--header-bottom))] w-[17.5rem] shrink-0 self-start",
           transition,
           hide && "w-[4.375rem]",
           "xsm:pointer-events-none xsm:fixed xsm:w-0",
