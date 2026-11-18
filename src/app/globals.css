@@ -183,7 +183,14 @@ input[type="number"]::-webkit-outer-spin-button {
   --header-bottom: calc(var(--header-h) + var(--announce-h, 0px));
   /* Mép trên cho phần tử sticky trong nội dung trang (dưới header). Trang quản trị không có
      header của app → AdminShell đặt lại = chiều cao thanh thông báo. */
-  --sticky-top: var(--header-bottom);
+  /* Header ẩn khi cuộn xuống (Header.tsx đặt html[data-header-hidden]) → phần sticky trượt
+     lên theo, bám sát mép dưới header đang chạy. */
+  --sticky-top: calc(
+    var(--header-bottom) - var(--header-hide) * var(--header-h)
+  );
+  /* Bề rộng tối đa của nội dung trên PC (≥1025px): nội dung nằm giữa, chừa đều 2 bên
+     (~6rem mỗi bên). Header, trang chủ, trang xem đề căn lề theo cùng giá trị này. */
+  --page-max: 85rem;
 
   /*
    * Thang z-index DÙNG CHUNG (thấp → cao). Dùng `z-(--z-…)`, không viết số tay để các lớp
@@ -198,6 +205,8 @@ input[type="number"]::-webkit-outer-spin-button {
    *  toast       thông báo — trên cùng
    */
   --z-sticky: 10;
+  /* Nút nổi góc màn hình (liên hệ, lên đầu trang): trên nội dung, dưới drawer / header. */
+  --z-float: 20;
   --z-sidebar-backdrop: 30;
   --z-sidebar: 35;
   --z-header: 40;
@@ -383,6 +392,40 @@ input[type="number"]::-webkit-outer-spin-button {
       width: 0;
       height: 0;
     }
+  }
+}
+
+/* Header ẩn khi cuộn xuống, hiện khi cuộn lên (Header.tsx đặt html[data-header-hidden]).
+   --header-hide đổi 0 ↔ 1 tức thì (KHÔNG chuyển động biến trên <html>: làm vậy trình duyệt
+   phải tính lại style cả trang mỗi khung hình → giật). Chuyển động nằm ở từng phần tử:
+   header trượt bằng `translate` (chỉ vẽ lại, rất nhẹ), phần sticky (dùng --sticky-top)
+   chuyển `top` cùng thời gian + đường cong → trượt khớp nhau. */
+:root {
+  --header-hide: 0;
+  --header-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+html[data-header-hidden] {
+  --header-hide: 1;
+}
+[data-app-header] {
+  /* Trượt lên đúng bằng chiều cao của mình → chui xuống dưới thanh thông báo (thanh này
+     có z-index cao hơn header) thay vì đè lên nó khi đang chuyển động. */
+  translate: 0 calc(var(--header-hide) * -100%);
+  transition: translate 0.3s var(--header-ease);
+  will-change: translate;
+}
+/* @layer base: class `transition-*` riêng của phần tử (nếu có) vẫn được ưu tiên. */
+@layer base {
+  [class*="--sticky-top"] {
+    transition:
+      top 0.3s var(--header-ease),
+      height 0.3s var(--header-ease);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-app-header],
+  [class*="--sticky-top"] {
+    transition: none;
   }
 }
 

@@ -62,7 +62,7 @@ export default function QuestionNavigator({
   return (
     <section
       className={cn(
-        "flex flex-col overflow-hidden rounded-xl border border-solid border-disable bg-surface",
+        "flex flex-col overflow-hidden rounded-2xl border border-solid border-disable bg-surface",
         fill && "min-h-0 flex-1",
       )}
     >

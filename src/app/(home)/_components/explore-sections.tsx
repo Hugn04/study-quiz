@@ -112,7 +112,7 @@ export async function SectorsSection() {
           <Reveal key={sector.slug} delay={i * 60} from="scale">
             <Link
               href={`${ROUTES.exams}?sector=${sector.slug}`}
-              className="group flex h-full items-center gap-4 rounded-2xl border border-solid border-disable bg-surface p-4 text-text transition-[border-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-[0_0.75rem_2rem_rgba(0,0,0,0.08)] xsm:gap-2.5 xsm:rounded-xl xsm:p-3"
+              className="group flex h-full items-center gap-4 rounded-2xl border border-solid border-disable bg-surface p-4 text-text transition-[border-color,transform] duration-200 hover:-translate-y-0.5 hover:border-primary/40 xsm:gap-2.5 xsm:rounded-xl xsm:p-3"
             >
               <span
                 className={cn(
@@ -209,7 +209,7 @@ export function FeaturesSection() {
       <div className="grid grid-cols-3 gap-5 xsm:grid-cols-1 xsm:gap-2.5">
         {FEATURES.map((f, i) => (
           <Reveal key={f.title} delay={(i % 3) * 100}>
-            <div className="group h-full rounded-2xl border border-solid border-disable bg-theme/40 p-6 transition-[transform,border-color,box-shadow] duration-300 hover:-translate-y-1 hover:border-primary/30 hover:shadow-[0_1rem_2.5rem_rgba(0,0,0,0.08)] xsm:grid xsm:grid-cols-[2.5rem_minmax(0,1fr)] xsm:gap-x-3 xsm:rounded-xl xsm:p-4">
+            <div className="group h-full rounded-2xl border border-solid border-disable bg-theme/40 p-6 transition-[transform,border-color] duration-300 hover:-translate-y-1 hover:border-primary/30 xsm:grid xsm:grid-cols-[2.5rem_minmax(0,1fr)] xsm:gap-x-3 xsm:rounded-xl xsm:p-4">
               <span
                 className={cn(
                   "flex h-11 w-11 items-center justify-center rounded-xl transition-transform duration-300 group-hover:scale-110 group-hover:animate-wiggle xsm:row-span-2 xsm:h-10 xsm:w-10 xsm:text-sm",
@@ -259,7 +259,7 @@ export function CtaSection() {
             <div className="flex shrink-0 gap-3 xsm:w-full xsm:flex-col">
               <Link
                 href={ROUTES.exams}
-                className="group inline-flex h-12 items-center justify-center gap-2 rounded-full bg-white px-7 font-semibold text-primary shadow-[0_0.5rem_1.5rem_rgba(0,0,0,0.12)] transition-transform hover:-translate-y-0.5"
+                className="group inline-flex h-12 items-center justify-center gap-2 rounded-full bg-white px-7 font-semibold text-primary transition-transform hover:-translate-y-0.5"
               >
                 Vào làm đề
                 <FontAwesomeIcon

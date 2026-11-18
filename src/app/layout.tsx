@@ -5,6 +5,7 @@ import { Suspense } from "react";
 
 import AnnouncementBar from "@/components/AnnouncementBar";
 import ThemeScript from "@/components/ThemeScript";
+import ThemeSync from "@/components/ThemeSync";
 import { ALLOW_INDEX, pageMetadata, SITE } from "@/configs/seo";
 import AppProviders from "@/providers/AppProviders";
 import { SiteSettingsProvider } from "@/providers/SiteSettingsProvider";
@@ -87,6 +88,7 @@ export default async function RootLayout({
         {primaryCss && <style>{primaryCss}</style>}
       </head>
       <body className="flex min-h-dvh w-full flex-col">
+        <ThemeSync />
         <SiteSettingsProvider initial={settings}>
           {/* usePathname() ở route động cần Suspense (Cache Components). */}
           <Suspense fallback={null}>

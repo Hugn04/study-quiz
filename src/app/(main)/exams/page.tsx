@@ -13,5 +13,5 @@ export const metadata: Metadata = pageMetadata({
 });
 
 export default function Page() {
-  return <ExamList url="examples" title="Đề thi trắc nghiệm theo ngành" />;
+  return <ExamList url="examples" />;
 }

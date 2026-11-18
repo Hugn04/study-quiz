@@ -155,7 +155,7 @@ export default function QuestionEditor({
   return (
     <section
       className={cn(
-        "flex flex-col rounded-xl border border-solid border-disable bg-surface",
+        "flex flex-col rounded-2xl border border-solid border-disable bg-surface",
         fill && "h-full min-h-0",
       )}
     >
@@ -190,7 +190,7 @@ export default function QuestionEditor({
                 className={cn(
                   "flex h-7 cursor-pointer items-center gap-1.5 rounded-md border-none px-2.5 transition-colors",
                   textMode === tab.text
-                    ? "bg-surface text-text shadow-[0_1px_2px_rgba(0,0,0,0.08)]"
+                    ? "bg-surface text-text ring-1 ring-disable"
                     : "bg-transparent text-text/60 hover:text-text",
                 )}
               >

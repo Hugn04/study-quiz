@@ -5,6 +5,7 @@ import {
   faArrowUpRightFromSquare,
   faCircleCheck,
   faCircleQuestion,
+  faGear,
   faClipboardQuestion,
   faHeart,
   faHome,
@@ -28,6 +29,7 @@ const MENUS: SideBarItem[] = [
   { title: "Đề thi của tôi", icon: faCircleQuestion, to: ROUTES.myExams },
   { title: "Đề thi yêu thích", icon: faHeart, to: ROUTES.favorites },
   { title: "Đề thi đã làm", icon: faCircleCheck, to: ROUTES.doneExams },
+  { title: "Cài đặt", icon: faGear, to: ROUTES.settings },
 ];
 
 /** Chỉ quản trị viên / quản lý thấy. */

@@ -12,6 +12,8 @@ type AvatarProps = {
   size?: number;
   /** Có khung (quản trị viên / quản lý) — ảnh khung do administrator đặt trong Giao diện. */
   framed?: boolean;
+  /** Viền màu nền quanh ảnh (mặc định có). Tắt khi nơi dùng tự vẽ vòng viền bên ngoài. */
+  bordered?: boolean;
   className?: string;
 };
 
@@ -19,6 +21,7 @@ export default function Avatar({
   url,
   size = 36,
   framed = false,
+  bordered = true,
   className,
 }: AvatarProps) {
   const { images: siteImages } = useSiteSettings();
@@ -44,7 +47,8 @@ export default function Avatar({
       {/* Link avatar hỏng (host chết, 404) → tự về ảnh mặc định. */}
       <FallbackImage
         className={cn(
-          "h-full w-full rounded-full border-[3px] border-solid border-surface object-cover",
+          "h-full w-full rounded-full object-cover",
+          bordered && "border-[3px] border-solid border-surface",
           frameUrl && "h-4/5 w-4/5 border-none",
         )}
         src={url}

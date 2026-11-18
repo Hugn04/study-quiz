@@ -43,7 +43,7 @@ function TrendingCard({
     <Link
       href={ROUTES.examDetail(example.slug)}
       className={cn(
-        "group relative flex flex-col overflow-hidden rounded-2xl border border-solid border-disable bg-surface text-text shadow-[0_1px_2px_rgba(0,0,0,0.05)] transition-[transform,box-shadow,border-color] duration-200 hover:-translate-y-1 hover:border-primary/40 hover:shadow-[0_1rem_2.5rem_rgba(0,0,0,0.1)] xsm:hover:translate-y-0",
+        "group relative flex flex-col overflow-hidden rounded-2xl border border-solid border-disable bg-surface text-text transition-[transform,border-color] duration-200 hover:-translate-y-1 hover:border-primary/40 xsm:hover:translate-y-0",
         "h-full",
       )}
     >
@@ -69,7 +69,7 @@ function TrendingCard({
         />
         <span
           className={cn(
-            "absolute top-3 left-3 flex h-9 min-w-9 items-center justify-center rounded-xl px-2 text-sm font-bold shadow-lg",
+            "absolute top-3 left-3 flex h-9 min-w-9 items-center justify-center rounded-xl px-2 text-sm font-bold",
             RANK_CLASS[rank - 1] ?? "bg-black/60 text-white backdrop-blur-sm",
           )}
         >
@@ -82,7 +82,7 @@ function TrendingCard({
           <span className="relative text-sm font-bold">#{rank}</span>
         </span>
         {example.pinned && (
-          <span className="absolute top-3 right-3 flex items-center gap-1 rounded-full bg-primary px-2.5 py-1 text-xs font-semibold text-white shadow-lg">
+          <span className="absolute top-3 right-3 flex items-center gap-1 rounded-full bg-primary px-2.5 py-1 text-xs font-semibold text-white">
             <FontAwesomeIcon icon={faThumbtack} className="text-[0.625rem]" />
             <span className="text-xs">Đề chọn lọc</span>
           </span>

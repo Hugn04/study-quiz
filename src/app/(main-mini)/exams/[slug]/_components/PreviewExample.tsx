@@ -190,7 +190,7 @@ export default function PreviewExample({
   const bestScore = scores[0]?.score;
 
   return (
-    <div className="mx-auto flex w-full max-w-[76rem] flex-col gap-5 p-6 text-text xsm:gap-3 xsm:p-3">
+    <div className="mx-auto flex w-full max-w-(--page-max) flex-col gap-5 p-6 text-text xsm:gap-3 xsm:p-3">
       {example.hidden_at && (
         <div className="rounded-xl border border-solid border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm">
           <b className="text-sm">Đề này đang bị quản trị ẩn</b> — chỉ bạn và

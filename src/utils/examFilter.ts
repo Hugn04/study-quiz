@@ -75,7 +75,7 @@ export function parseExamQuery(
 
 /** Bộ lọc → tham số gửi API Laravel. */
 /** Số đề mỗi trang (gửi lên API qua `per_page`). */
-export const EXAM_PAGE_SIZE = 15;
+export const EXAM_PAGE_SIZE = 16;
 
 export function toApiParams(query: ExamQuery): Record<string, string> {
   const sort = findSort(query.sort);

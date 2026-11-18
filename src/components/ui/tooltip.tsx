@@ -22,9 +22,13 @@ const TooltipTrigger = TooltipPrimitive.Trigger;
 function TooltipContent({
   className,
   sideOffset = 4,
+  arrow = true,
   children,
   ...props
-}: React.ComponentProps<typeof TooltipPrimitive.Content>) {
+}: React.ComponentProps<typeof TooltipPrimitive.Content> & {
+  /** false → không vẽ mũi nhọn (vd khung nội dung nền sáng, tự có viền). */
+  arrow?: boolean;
+}) {
   return (
     <TooltipPrimitive.Portal>
       <TooltipPrimitive.Content
@@ -37,7 +41,7 @@ function TooltipContent({
         {...props}
       >
         {children}
-        <TooltipPrimitive.Arrow className="fill-text" />
+        {arrow && <TooltipPrimitive.Arrow className="fill-text" />}
       </TooltipPrimitive.Content>
     </TooltipPrimitive.Portal>
   );

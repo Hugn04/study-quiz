@@ -93,7 +93,7 @@ export default function AccountLayout({ children }: { children: ReactNode }) {
           </ul>
         </section>
 
-        <div className="w-[26rem] shrink-0 rounded-2xl border border-solid border-disable bg-surface pt-2.5 pb-6 shadow-account xsm:w-full [&_hr]:mx-4 [&_hr]:my-5 [&>div]:px-4 [&>div]:pt-4">
+        <div className="w-[26rem] shrink-0 rounded-2xl border border-solid border-disable bg-surface pt-2.5 pb-6 xsm:w-full [&_hr]:mx-4 [&_hr]:my-5 [&>div]:px-4 [&>div]:pt-4">
           {children}
         </div>
       </div>

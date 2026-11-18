@@ -1,7 +1,10 @@
 "use client";
 
 import { faFileWord } from "@fortawesome/free-regular-svg-icons";
-import { faTriangleExclamation } from "@fortawesome/free-solid-svg-icons";
+import {
+  faCircleInfo,
+  faTriangleExclamation,
+} from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   useImperativeHandle,
@@ -21,6 +24,67 @@ import {
 } from "@/utils/convertTextToExample";
 
 import TutorialTooltip from "./TutorialTooltip";
+
+/** Chữ gợi ý ngắn trong ô soạn (đề mẫu đầy đủ + cú pháp nằm ở nút "?" cạnh tiêu đề). */
+const TEXT_PLACEHOLDER = [
+  "Dán hoặc gõ đề vào đây, ví dụ:",
+  "",
+  "Câu 1: Thủ đô của Việt Nam là?",
+  "*Hà Nội",
+  "Hải Phòng",
+  "Đà Nẵng",
+  "",
+  "Dấu * đánh dấu đáp án đúng · bấm ? để xem đủ cú pháp.",
+].join("\n");
+
+type SyntaxRow = { code: string; text: string };
+
+/** Hướng dẫn cú pháp ngắn ngay dưới ô soạn (bản đầy đủ + đề mẫu ở nút "?"). */
+const BASIC_SYNTAX: SyntaxRow[] = [
+  { code: "'Tên phần", text: "Bắt đầu một phần mới" },
+  { code: "Câu 1: …", text: "Dòng đầu là câu hỏi, các dòng sau là đáp án" },
+  { code: "*Đáp án", text: "Dấu * đánh dấu đáp án đúng" },
+  { code: "(dòng trống)", text: "Ngăn cách các câu với nhau" },
+  { code: "Giải thích: …", text: "Lời giải ở cuối câu (không bắt buộc)" },
+];
+
+const TYPE_SYNTAX: SyntaxRow[] = [
+  { code: "[multiple]", text: "Nhiều đáp án đúng" },
+  { code: "[true-false]", text: "Đúng / Sai" },
+  { code: "[fill]", text: "Điền đáp án — mỗi dòng 1 đáp án được chấp nhận" },
+  { code: "[ordering]", text: "Sắp xếp — ghi các ý theo đúng thứ tự" },
+  { code: "[matching]", text: "Ghép cặp — mỗi dòng dạng trái = phải" },
+];
+
+function SyntaxCode({ children }: { children: React.ReactNode }) {
+  return (
+    <code className="rounded-md border border-solid border-disable bg-surface px-1.5 py-0.5 font-mono text-xs font-semibold whitespace-nowrap text-primary">
+      {children}
+    </code>
+  );
+}
+
+function SyntaxGroup({ title, rows }: { title: string; rows: SyntaxRow[] }) {
+  return (
+    <div className="min-w-0">
+      <p className="mb-2 text-xs font-medium tracking-wide text-text/50 uppercase">
+        {title}
+      </p>
+      <dl className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-2">
+        {rows.map((row) => (
+          <div key={row.code} className="contents">
+            <dt>
+              <SyntaxCode>{row.code}</SyntaxCode>
+            </dt>
+            <dd className="text-[0.8125rem] leading-snug text-text/70">
+              {row.text}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  );
+}
 
 /** Toạ độ dọc (px, tính từ đầu nội dung) của vị trí `pos` — đo bằng div ẩn cùng style
  * để tính đúng cả dòng bị xuống dòng tự động. */
@@ -135,7 +199,7 @@ export default function TextEditor({
   return (
     <section
       className={cn(
-        "flex flex-col rounded-xl border border-solid border-disable bg-surface",
+        "flex flex-col rounded-2xl border border-solid border-disable bg-surface",
         fill && "h-full min-h-0",
       )}
     >
@@ -173,48 +237,39 @@ export default function TextEditor({
           onClick={syncCaret}
           onKeyUp={syncCaret}
           spellCheck={false}
-          placeholder={EXAM_TEXT_TEMPLATE}
+          placeholder={TEXT_PLACEHOLDER}
           className={cn(
-            "w-full resize-y rounded-lg border border-solid border-disable bg-surface px-4 py-3 font-mono text-sm leading-6 text-text outline-none transition-[border-color,box-shadow] duration-200 placeholder:text-sm placeholder:text-text/30 focus:border-primary focus:ring-3 focus:ring-primary/15",
+            "w-full resize-y rounded-xl border border-solid border-disable bg-surface px-4 py-3 text-sm leading-7 text-text outline-none transition-[border-color,box-shadow] duration-200 placeholder:text-sm placeholder:text-text/30 focus:border-primary focus:ring-3 focus:ring-primary/15",
             fill
               ? "min-h-0 flex-1 resize-none overscroll-contain"
               : "h-[32rem]",
           )}
         />
-        <ul
+        <div
           className={cn(
-            "flex shrink-0 flex-col gap-1 rounded-lg bg-theme px-4 py-3",
+            "shrink-0 rounded-xl bg-theme p-4",
             fill && "xlg:hidden",
           )}
         >
-          <li className="text-xs text-text/70">
-            <code className="text-xs font-semibold">&apos;Tên phần</code> – bắt
-            đầu một phần mới
-          </li>
-          <li className="text-xs text-text/70">
-            Dòng đầu mỗi khối là câu hỏi, các dòng sau là đáp án; thêm{" "}
-            <code className="text-xs font-semibold">*</code> trước đáp án đúng
-          </li>
-          <li className="text-xs text-text/70">
-            Các câu hỏi cách nhau bằng <b className="text-xs">một dòng trống</b>
-          </li>
-          <li className="text-xs text-text/70">
-            Dạng câu: thẻ ngay trên câu hỏi –{" "}
-            <code className="text-xs font-semibold">[multiple]</code>,{" "}
-            <code className="text-xs font-semibold">[true-false]</code>,{" "}
-            <code className="text-xs font-semibold">[fill]</code> (mỗi dòng 1
-            đáp án chấp nhận),{" "}
-            <code className="text-xs font-semibold">[ordering]</code> (ghi đúng
-            thứ tự), <code className="text-xs font-semibold">[matching]</code> (
-            <code className="text-xs font-semibold">trái = phải</code>); thêm{" "}
-            <code className="text-xs font-semibold">2 points</code> vào thẻ để
-            đổi điểm
-          </li>
-          <li className="text-xs text-text/70">
-            <code className="text-xs font-semibold">Giải thích: ...</code> –
-            dòng giải thích ở cuối câu (tùy chọn)
-          </li>
-        </ul>
+          <p className="mb-3 flex items-center gap-2 text-sm font-semibold">
+            <FontAwesomeIcon
+              className="text-xs text-primary"
+              icon={faCircleInfo}
+            />
+            Cú pháp nhanh
+          </p>
+          <div className="grid grid-cols-2 gap-x-8 gap-y-4 xlg:grid-cols-1">
+            <SyntaxGroup title="Cơ bản" rows={BASIC_SYNTAX} />
+            <SyntaxGroup
+              title="Dạng câu khác — ghi thẻ ở dòng ngay trên câu hỏi"
+              rows={TYPE_SYNTAX}
+            />
+          </div>
+          <p className="mt-4 border-t border-solid border-disable pt-3 text-[0.8125rem] text-text/65">
+            Đổi điểm một câu: thêm số điểm vào thẻ, ví dụ{" "}
+            <SyntaxCode>[multiple, 2 points]</SyntaxCode>
+          </p>
+        </div>
         {keepNotice && !value.trim() && (
           <div className="flex items-center gap-2 rounded-lg bg-[#f5a623]/10 px-3 py-2 text-[#b7791f] dark:text-[#f5c26b]">
             <FontAwesomeIcon className="text-xs" icon={faTriangleExclamation} />

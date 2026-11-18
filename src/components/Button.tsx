@@ -51,7 +51,7 @@ const buttonVariants = cva(
       variant: {
         primary: "bg-primary text-white hover:bg-primary",
         outline: "border border-solid border-primary text-primary",
-        white: "hover:text-primary hover:shadow-app",
+        white: "hover:text-primary",
         danger: "bg-[red] text-white",
         link: "transition-[color,text-decoration] duration-300 hover:text-[#0056b3] hover:underline",
       },

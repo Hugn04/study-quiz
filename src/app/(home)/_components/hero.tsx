@@ -67,7 +67,7 @@ function HeroPreview() {
       className="relative w-[30rem] shrink-0 animate-in fill-mode-both delay-300 duration-1000 ease-out select-none fade-in zoom-in-95 slide-in-from-right-8 xsm:hidden"
     >
       <div className="absolute -inset-8 -z-10 animate-drift rounded-[3rem] bg-linear-to-br from-primary/25 via-amber-300/15 to-transparent blur-2xl" />
-      <div className="animate-float rotate-1 rounded-3xl border border-solid border-disable bg-surface p-6 shadow-[0_1.5rem_4rem_rgba(0,0,0,0.12)]">
+      <div className="animate-float rotate-1 rounded-3xl border border-solid border-disable bg-surface p-6">
         <div className="flex items-center justify-between text-xs text-text/55">
           <span className="text-xs font-semibold text-text">Câu 3/20</span>
           <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-medium text-primary">
@@ -104,7 +104,7 @@ function HeroPreview() {
           ))}
         </div>
       </div>
-      <div className="absolute -bottom-6 -left-10 flex -rotate-2 animate-float-slow items-center [animation-delay:-3s] gap-2.5 rounded-2xl border border-solid border-disable bg-surface px-4 py-3 shadow-[0_0.75rem_2rem_rgba(0,0,0,0.12)]">
+      <div className="absolute -bottom-6 -left-10 flex -rotate-2 animate-float-slow items-center [animation-delay:-3s] gap-2.5 rounded-2xl border border-solid border-disable bg-surface px-4 py-3">
         <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-500/15 text-amber-500">
           <FontAwesomeIcon icon={faLightbulb} />
         </span>
@@ -113,7 +113,7 @@ function HeroPreview() {
           <p className="text-xs text-text/55">ngay sau mỗi câu trả lời</p>
         </div>
       </div>
-      <div className="absolute -top-5 -right-6 flex rotate-3 animate-float items-center [animation-delay:-1.5s] gap-2 rounded-full bg-primary px-4 py-2 text-sm font-semibold text-white shadow-[0_0.75rem_2rem_color-mix(in_srgb,var(--primary)_40%,transparent)]">
+      <div className="absolute -top-5 -right-6 flex rotate-3 animate-float items-center [animation-delay:-1.5s] gap-2 rounded-full bg-primary px-4 py-2 text-sm font-semibold text-white">
         <FontAwesomeIcon icon={faFire} />
         9,5 điểm
       </div>
@@ -134,7 +134,7 @@ export default function Hero() {
         className="pointer-events-none absolute inset-0 -z-10 [background-image:radial-gradient(rgba(0,0,0,0.06)_1px,transparent_1px)] [background-size:1.5rem_1.5rem] [mask-image:linear-gradient(to_bottom,black,transparent_80%)] dark:[background-image:radial-gradient(rgba(255,255,255,0.06)_1px,transparent_1px)]"
       />
 
-      <div className="mx-auto flex w-full max-w-[75rem] items-center justify-between gap-16">
+      <div className="mx-auto flex w-full max-w-(--page-max) items-center justify-between gap-16">
         <div className="max-w-[40rem] min-w-0">
           <span
             className={cn(
@@ -180,10 +180,7 @@ export default function Hero() {
           >
             <Link
               href={ROUTES.exams}
-              className={cn(
-                actionBtn,
-                "group bg-primary text-white shadow-[0_0.75rem_2rem_color-mix(in_srgb,var(--primary)_35%,transparent)] hover:shadow-[0_1rem_2.5rem_color-mix(in_srgb,var(--primary)_45%,transparent)]",
-              )}
+              className={cn(actionBtn, "group bg-primary text-white")}
             >
               Bắt đầu ôn luyện
               <FontAwesomeIcon

@@ -101,7 +101,7 @@ export default function CardContest({
   }, [isFirst, isLast, dispatch]);
 
   const card = cn(
-    "w-full rounded-2xl border border-solid border-disable bg-surface p-6 text-text shadow-app xsm:rounded-xl xsm:p-4",
+    "w-full rounded-2xl border border-solid border-disable bg-surface p-6 text-text xsm:rounded-xl xsm:p-4",
     className,
   );
 

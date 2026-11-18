@@ -8,6 +8,7 @@ import {
   useRef,
   useState,
   type CSSProperties,
+  type ReactNode,
   type KeyboardEvent,
   type Ref,
 } from "react";
@@ -37,6 +38,10 @@ interface SelectProps<T> {
   canClose?: boolean;
   style?: CSSProperties;
   className?: string;
+  /** Ghi đè style nút mở (ví dụ bỏ viền khi nằm trong một khung khác). */
+  triggerClassName?: string;
+  /** Icon nhỏ đứng trước chữ trong nút mở (ví dụ icon sắp xếp). */
+  icon?: ReactNode;
   validates?: ValidateRules;
   debouncedTime?: number;
   placeholder: string;
@@ -76,6 +81,8 @@ export default function Select<T>({
   canClose,
   style,
   className,
+  triggerClassName,
+  icon,
   inline,
   ref,
 }: SelectProps<T>) {
@@ -185,8 +192,14 @@ export default function Select<T>({
                 open && "border-primary ring-3 ring-primary/15",
                 error &&
                   "border-[#e5484d] hover:border-[#e5484d] focus-visible:border-[#e5484d] focus-visible:ring-[#e5484d]/15",
+                triggerClassName,
               )}
             >
+              {icon && (
+                <span aria-hidden className="flex shrink-0 text-text/50">
+                  {icon}
+                </span>
+              )}
               <span
                 className={cn(
                   "min-w-0 flex-1 truncate text-sm",

@@ -35,7 +35,30 @@ import {
 } from "./questionUtils";
 import TextEditor, { type TextEditorRef } from "./TextEditor";
 
-const cardClass = "rounded-xl border border-solid border-disable bg-surface";
+const cardClass = "rounded-2xl border border-solid border-disable bg-surface";
+
+/** Tiêu đề mỗi phần: số thứ tự trong vòng tròn + tên + mô tả ngắn. */
+function StepHeading({
+  step,
+  title,
+  description,
+}: {
+  step: number;
+  title: string;
+  description: string;
+}) {
+  return (
+    <div className="flex min-w-0 items-start gap-3">
+      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-semibold text-primary">
+        {step}
+      </span>
+      <div className="flex min-w-0 flex-col">
+        <h2 className="truncate text-base leading-7 font-semibold">{title}</h2>
+        <p className="text-xs text-text/55 xsm:text-sm">{description}</p>
+      </div>
+    </div>
+  );
+}
 
 const inputClass =
   "h-11 w-full rounded-lg border border-solid border-disable bg-surface px-3 text-sm text-text outline-none transition-[border-color,box-shadow] duration-200 placeholder:text-sm placeholder:text-text/40 hover:border-text/30 xsm:text-base xsm:placeholder:text-base focus:border-primary focus:ring-3 focus:ring-primary/15";
@@ -515,58 +538,73 @@ export default function ExamEditor({
       className="flex min-h-full flex-col text-text"
       onKeyDown={handleKeyDown}
     >
-      {/* Thanh trên cùng: luôn thấy nút Lưu. */}
-      <div className="sticky top-(--sticky-top) z-(--z-sticky) flex items-center justify-between gap-4 border-b border-solid border-disable bg-surface/90 px-6 py-3 backdrop-blur xsm:gap-2 xsm:px-3 xsm:py-2.5">
-        <div className="flex min-w-0 items-center gap-3 xsm:gap-1.5">
-          <button
-            type="button"
-            onClick={handleBack}
-            aria-label="Quay lại đề thi của tôi"
-            className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-lg border-none bg-transparent text-text/70 hover:bg-theme hover:text-text xsm:h-10 xsm:w-10"
-          >
-            <FontAwesomeIcon className="text-sm" icon={faArrowLeft} />
-          </button>
-          <div className="flex min-w-0 flex-col">
-            <h1 className="truncate text-base font-semibold">
-              {name.trim() || (isNew ? "Tạo đề thi mới" : "Sửa đề thi")}
-            </h1>
-            <span className="truncate text-xs text-text/50 xsm:text-sm">
-              {hasQuestions
-                ? `${parts.length} phần · ${totalQuestions} câu`
-                : "Chưa có câu hỏi"}
-              {hasQuestions && issues > 0 && (
-                <span className="text-xs text-[#b7791f] xsm:text-sm dark:text-[#f5c26b]">
-                  {" "}
-                  · {issues} câu chưa hoàn chỉnh
-                </span>
-              )}
-            </span>
+      {/* Thanh trên cùng: luôn thấy nút Lưu. Dải nền trang đặc (che nội dung cuộn qua) bọc
+          khung trắng bo tròn — cùng kiểu thanh tìm kiếm ở danh sách đề, không blur. */}
+      <div className="sticky top-(--sticky-top) z-(--z-sticky) bg-theme px-6 pt-5 pb-3 xsm:px-3 xsm:pt-3 xsm:pb-2">
+        <div className="flex items-center justify-between gap-4 rounded-2xl border border-solid border-disable bg-surface py-2.5 pr-3 pl-2.5 xsm:gap-2 xsm:py-2 xsm:pr-2 xsm:pl-1.5">
+          <div className="flex min-w-0 items-center gap-3 xsm:gap-1.5">
+            <button
+              type="button"
+              onClick={handleBack}
+              aria-label="Quay lại đề thi của tôi"
+              className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-lg border-none bg-transparent text-text/70 hover:bg-theme hover:text-text xsm:h-10 xsm:w-10"
+            >
+              <FontAwesomeIcon className="text-sm" icon={faArrowLeft} />
+            </button>
+            <div className="flex min-w-0 flex-col">
+              <h1 className="truncate text-base font-semibold">
+                {name.trim() || (isNew ? "Tạo đề thi mới" : "Sửa đề thi")}
+              </h1>
+              <span className="truncate text-xs text-text/50 xsm:text-sm">
+                {hasQuestions
+                  ? `${parts.length} phần · ${totalQuestions} câu`
+                  : "Chưa có câu hỏi"}
+                {hasQuestions && issues > 0 && (
+                  <span className="text-xs text-[#b7791f] xsm:text-sm dark:text-[#f5c26b]">
+                    {" "}
+                    · {issues} câu chưa hoàn chỉnh
+                  </span>
+                )}
+              </span>
+            </div>
           </div>
-        </div>
 
-        <div className="flex shrink-0 items-center gap-3">
-          <span
-            className={cn(
-              "flex items-center gap-1.5 text-xs xsm:hidden",
-              dirty ? "text-[#b7791f] dark:text-[#f5c26b]" : "text-text/50",
-            )}
-          >
+          <div className="flex shrink-0 items-center gap-3">
             <span
               className={cn(
-                "h-1.5 w-1.5 rounded-full",
-                dirty ? "bg-[#f5a623]" : isNew ? "bg-text/30" : "bg-[#2cb44c]",
+                "flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs xsm:hidden",
+                dirty
+                  ? "bg-[#f5a623]/10 text-[#b7791f] dark:text-[#f5c26b]"
+                  : "bg-theme text-text/55",
               )}
-            />
-            <span className="text-xs">{statusLabel}</span>
-          </span>
-          {saveButton}
+            >
+              <span
+                className={cn(
+                  "h-1.5 w-1.5 rounded-full",
+                  dirty
+                    ? "bg-[#f5a623]"
+                    : isNew
+                      ? "bg-text/30"
+                      : "bg-[#2cb44c]",
+                )}
+              />
+              <span className="text-xs">{statusLabel}</span>
+            </span>
+            {saveButton}
+          </div>
         </div>
       </div>
 
-      <div className="flex flex-col gap-5 p-6 xsm:gap-4 xsm:p-4 xsm:pb-[calc(1rem+env(safe-area-inset-bottom))]">
+      <div className="flex flex-col gap-5 px-6 pt-2 pb-6 xsm:gap-4 xsm:px-3 xsm:pt-1 xsm:pb-[calc(1rem+env(safe-area-inset-bottom))]">
         {/* Thông tin đề thi */}
         <section className={cn(cardClass, "p-5 xsm:p-4")}>
-          <h2 className="mb-4 text-base font-semibold">Thông tin đề thi</h2>
+          <div className="mb-5 xsm:mb-4">
+            <StepHeading
+              step={1}
+              title="Thông tin đề thi"
+              description="Tên, số tín chỉ, ngành và ảnh bìa hiển thị trên thẻ đề."
+            />
+          </div>
           <div className="flex gap-6 xsm:flex-col">
             <div className="flex flex-1 flex-col gap-4">
               <div className="flex flex-col gap-1.5">
@@ -667,18 +705,20 @@ export default function ExamEditor({
         >
           <div
             className={cn(
-              "flex items-center justify-between gap-3 xsm:flex-col xsm:items-stretch",
+              cardClass,
+              "flex items-center justify-between gap-3 px-5 py-4 xsm:flex-col xsm:items-stretch xsm:px-4",
               focusMode && "hidden",
             )}
           >
-            <div className="flex min-w-0 flex-col">
-              <h2 className="truncate text-base font-semibold">Câu hỏi</h2>
-              <span className="text-xs text-text/50 xsm:text-sm">
-                {mode === "text"
-                  ? "Dán hoặc gõ cả đề theo cú pháp, có thể nhập từ file Word"
-                  : "Soạn lần lượt từng câu, chọn đáp án đúng bằng chữ cái"}
-              </span>
-            </div>
+            <StepHeading
+              step={2}
+              title="Câu hỏi"
+              description={
+                mode === "text"
+                  ? "Dán hoặc gõ cả đề theo cú pháp, có thể nhập từ file Word."
+                  : "Soạn lần lượt từng câu, chọn đáp án đúng bằng chữ cái."
+              }
+            />
             {!focusMode && controls}
           </div>
           <div
@@ -686,7 +726,7 @@ export default function ExamEditor({
               "grid grid-cols-[1fr_20rem] gap-5 xlg:grid-cols-1",
               focusMode
                 ? "h-full min-h-0 gap-4 xsm:gap-3 xlg:grid-rows-[minmax(0,1fr)_auto]"
-                : "-mt-2 items-start",
+                : "items-start",
             )}
           >
             {mode === "form" ? (
@@ -727,11 +767,11 @@ export default function ExamEditor({
                 "flex flex-col gap-3",
                 focusMode
                   ? "h-full min-h-0 xlg:max-h-[40dvh] xsm:gap-2"
-                  : "sticky top-[calc(var(--sticky-top)+5rem)] xlg:static",
+                  : "sticky top-[calc(var(--sticky-top)+6.5rem)] xlg:static",
               )}
             >
               {focusMode && (
-                <div className="shrink-0 rounded-xl border border-solid border-disable bg-surface p-2">
+                <div className="shrink-0 rounded-2xl border border-solid border-disable bg-surface p-2">
                   {controls}
                 </div>
               )}

@@ -66,7 +66,7 @@ const delayOptions = [
 ];
 
 const panel =
-  "rounded-2xl border border-solid border-disable bg-surface text-text shadow-app";
+  "rounded-2xl border border-solid border-disable bg-surface text-text";
 
 const actionBtn =
   "flex h-10 w-full cursor-pointer touch-manipulation items-center justify-center gap-2 rounded-xl border-none px-4 text-sm font-semibold transition-[filter,background-color] disabled:cursor-not-allowed disabled:opacity-40 xsm:h-12";
@@ -473,7 +473,8 @@ export default function Contest() {
               onClick={() => dispatch(setTimeSkipQuestion(d.value))}
               className={cn(
                 "h-8 cursor-pointer touch-manipulation rounded-md px-3 text-xs font-semibold text-text/60 transition-colors hover:text-text xsm:h-9",
-                delayNext === d.value && "bg-surface text-text shadow-sm",
+                delayNext === d.value &&
+                  "bg-surface text-text ring-1 ring-disable",
               )}
             >
               {d.name}
@@ -712,7 +713,7 @@ export default function Contest() {
       </div>
 
       {/* Mobile: thanh điều hướng dính đáy + mục lục dạng sheet */}
-      <div className="sticky bottom-0 z-(--z-sticky) -mx-3 hidden items-center gap-2 border-t border-solid border-disable bg-surface px-3 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] shadow-[0_-0.25rem_1rem_rgba(0,0,0,0.08)] xsm:flex">
+      <div className="sticky bottom-0 z-(--z-sticky) -mx-3 hidden items-center gap-2 border-t border-solid border-disable bg-surface px-3 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] xsm:flex">
         <button
           type="button"
           aria-label="Câu trước"

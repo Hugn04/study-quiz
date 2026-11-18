@@ -29,6 +29,8 @@ const ROUTES = {
     return uuid !== undefined ? `/profile/${uuid}` : "/profile/[id]";
   },
   changePassword: "/change-password",
+  /** Cài đặt giao diện (sáng / tối, tuyết rơi) — không cần đăng nhập, lưu trên máy. */
+  settings: "/settings",
   test: "/test",
   admin: "/admin",
   adminExams: "/admin/exams",

@@ -7,5 +7,5 @@ export const metadata: Metadata = {
 };
 
 export default function Page() {
-  return <ExamList url="users/me/favorites" title="Đề thi yêu thích" />;
+  return <ExamList url="users/me/favorites" />;
 }

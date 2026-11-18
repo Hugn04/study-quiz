@@ -107,7 +107,7 @@ export default function Profile({
 
   return (
     <div className="mx-auto w-full max-w-[68rem] px-6 py-6 xsm:px-3 xsm:py-3">
-      <section className="overflow-hidden rounded-2xl border border-solid border-disable bg-surface text-text shadow-app">
+      <section className="overflow-hidden rounded-2xl border border-solid border-disable bg-surface text-text">
         <div className="relative w-full" style={{ aspectRatio: BANNER_ASPECT }}>
           <FallbackImage
             className="h-full w-full object-cover"
@@ -131,11 +131,15 @@ export default function Profile({
           )}
         </div>
 
-        <div className="flex items-end gap-5 px-8 pb-6 xsm:flex-col xsm:items-center xsm:gap-3 xsm:px-4 xsm:pb-4">
-          <div className="relative -mt-16 flex-none rounded-full bg-surface p-1 xsm:-mt-12">
+        {/* Hàng thông tin: có khoảng trên để tên / số liệu không dính mép ảnh bìa; chỉ avatar
+            chồng lên ảnh bìa. Tên + số liệu canh giữa theo chiều dọc. */}
+        <div className="flex items-center gap-6 px-8 pt-4 pb-5 xsm:flex-col xsm:gap-3 xsm:px-4 xsm:pt-0 xsm:pb-4">
+          {/* Một vòng viền màu nền duy nhất (ring) + bóng nhẹ tách khỏi ảnh bìa. */}
+          <div className="relative -mt-20 flex-none self-start rounded-full bg-surface ring-4 ring-surface shadow-[0_0.5rem_1.5rem_-0.75rem_rgb(15_23_42/0.35)] xsm:-mt-12 xsm:self-center">
             <Avatar
               url={userInfo.avatar}
               framed={hasAvatarFrame(userInfo.role)}
+              bordered={false}
               size={128}
               className="xsm:h-24! xsm:w-24!"
             />
@@ -144,14 +148,14 @@ export default function Profile({
                 type="button"
                 onClick={editAvatar}
                 aria-label="Đổi avatar"
-                className="flex-center absolute right-1 bottom-1 z-10 h-9 w-9 cursor-pointer rounded-full border-2 border-solid border-surface bg-primary text-white transition-[filter] hover:brightness-95 xsm:h-9 xsm:w-9"
+                className="flex-center absolute right-0.5 bottom-0.5 z-10 h-9 w-9 cursor-pointer rounded-full border-2 border-solid border-surface bg-primary text-white transition-[filter] hover:brightness-95 xsm:h-9 xsm:w-9"
               >
                 <FontAwesomeIcon icon={faCamera} className="text-xs" />
               </button>
             )}
           </div>
 
-          <div className="flex min-w-0 flex-1 flex-col gap-1.5 pb-1 xsm:items-center xsm:text-center">
+          <div className="flex min-w-0 flex-1 flex-col gap-1.5 xsm:items-center xsm:text-center">
             <div className="flex max-w-full min-w-0 items-center gap-2">
               <h1 className="min-w-0 truncate text-[1.75rem] font-bold leading-tight xsm:text-xl">
                 {userInfo.name}
@@ -182,11 +186,12 @@ export default function Profile({
             </div>
           </div>
 
-          <div className="grid flex-none grid-cols-3 gap-2 xsm:w-full">
+          {/* Số liệu: 1 khung chung, ngăn bằng vạch mảnh. */}
+          <div className="grid flex-none grid-cols-3 divide-x divide-solid divide-disable rounded-2xl border border-solid border-disable bg-theme/50 py-3 xsm:w-full">
             {stats.map((stat) => (
               <div
                 key={stat.label}
-                className="flex min-w-[6.5rem] flex-col items-center rounded-xl bg-theme px-4 py-3 xsm:min-w-0 xsm:px-2"
+                className="flex min-w-[6.5rem] flex-col items-center gap-0.5 px-5 xsm:min-w-0 xsm:px-2"
               >
                 <span className="flex items-center gap-1.5 text-lg font-bold">
                   <FontAwesomeIcon
@@ -206,7 +211,7 @@ export default function Profile({
         </div>
       </section>
 
-      <section className="mt-6 rounded-2xl border border-solid border-disable bg-surface p-5 text-text shadow-app xsm:mt-3 xsm:p-3">
+      <section className="mt-6 rounded-2xl border border-solid border-disable bg-surface p-5 text-text xsm:mt-3 xsm:p-3">
         <div className="flex items-center gap-2">
           <h2 className="min-w-0 text-lg font-bold wrap-break-word">
             {isMyInfo ? "Đề thi của tôi" : `Đề thi của ${userInfo.name}`}

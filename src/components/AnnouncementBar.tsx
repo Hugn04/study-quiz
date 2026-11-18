@@ -102,7 +102,7 @@ export default function AnnouncementBar() {
       role="status"
       className={cn(
         // Dính đầu trang cùng header (header nằm ngay dưới, top = --announce-h).
-        "sticky top-0 z-(--z-header) flex shrink-0 items-center justify-center gap-2 px-10 py-2 text-center text-sm font-medium xsm:px-9 xsm:text-left",
+        "sticky top-0 z-[calc(var(--z-header)+1)] flex shrink-0 items-center justify-center gap-2 px-10 py-2 text-center text-sm font-medium xsm:px-9 xsm:text-left",
         tone.className,
       )}
     >

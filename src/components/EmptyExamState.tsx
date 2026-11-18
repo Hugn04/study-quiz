@@ -116,7 +116,7 @@ export default function EmptyExamState({
         <div className="relative mb-6 flex h-28 w-28 items-center justify-center">
           <span className="absolute inset-0 rounded-full bg-primary/5" />
           <span className="absolute inset-3 rounded-full bg-primary/10" />
-          <span className="relative flex h-14 w-14 items-center justify-center rounded-2xl bg-surface text-primary shadow-[0_8px_20px_-6px_rgba(0,0,0,0.15)]">
+          <span className="relative flex h-14 w-14 items-center justify-center rounded-2xl border border-solid border-disable bg-surface text-primary">
             <FontAwesomeIcon className="text-xl" icon={content.icon} />
           </span>
         </div>

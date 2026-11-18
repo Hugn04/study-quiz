@@ -12,7 +12,6 @@ import {
   SectorsSection,
 } from "./_components/explore-sections";
 import Hero from "./_components/hero";
-import HomeFooter from "./_components/home-footer";
 import TrendingSection from "./_components/trending-section";
 
 export const metadata: Metadata = pageMetadata({
@@ -69,7 +68,6 @@ export default function HomePage() {
       <LatestSection />
       <FeaturesSection />
       <CtaSection />
-      <HomeFooter />
     </div>
   );
 }

@@ -20,7 +20,7 @@ export function HomeSection({
 }) {
   return (
     <section id={id} className={cn("px-6 py-16 xsm:px-4 xsm:py-10", className)}>
-      <div className="mx-auto w-full max-w-[75rem]">{children}</div>
+      <div className="mx-auto w-full max-w-(--page-max)">{children}</div>
     </section>
   );
 }

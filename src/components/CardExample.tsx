@@ -37,15 +37,15 @@ type CardExampleProps = {
 };
 
 /**
- * Lưới card dùng chung: tự chia cột theo bề rộng (card tối thiểu ~14rem),
- * khoảng cách đều; mobile 1 cột.
+ * Lưới card dùng chung: PC (≥1025px) cố định 4 cột; tablet tự chia cột theo bề rộng
+ * (card tối thiểu ~14rem); mobile 1 cột.
  */
 export const EXAM_GRID_CLASS =
-  "grid grid-cols-[repeat(auto-fill,minmax(14rem,1fr))] gap-4 p-5 xsm:grid-cols-1 xsm:gap-2.5 xsm:p-3";
+  "grid grid-cols-[repeat(auto-fill,minmax(14rem,1fr))] gap-4 p-5 lg:grid-cols-4 xsm:grid-cols-1 xsm:gap-2.5 xsm:p-3";
 
 // Khung card dùng chung cho skeleton và card thật. `relative`: link tên đề phủ cả card.
 const wrapperClass =
-  "group relative flex h-full flex-col overflow-hidden rounded-2xl border border-solid border-disable bg-surface text-text shadow-[0_1px_2px_rgba(0,0,0,0.05)] xsm:grid xsm:grid-cols-[8.5rem_minmax(0,1fr)] xsm:gap-x-3 xsm:rounded-xl xsm:p-2.5";
+  "group relative flex h-full flex-col overflow-hidden rounded-2xl border border-solid border-disable bg-surface text-text xsm:grid xsm:grid-cols-[8.5rem_minmax(0,1fr)] xsm:gap-x-3 xsm:rounded-xl xsm:p-2.5";
 
 // Mobile: ảnh nhỏ giữ tỉ lệ 16:9 (khớp khung cắt ảnh) ở cột trái.
 const thumbClass =
@@ -61,25 +61,43 @@ const skeletonBlock = "rounded-md bg-black/8 dark:bg-white/10";
 function CardSkeleton({ className }: { className?: string }) {
   return (
     <div className={cn(wrapperClass, "animate-pulse", className)}>
-      <div className={cn(thumbClass, "bg-black/8 dark:bg-white/10")} />
+      {/* Ảnh + nhãn số câu ở góc dưới trái. */}
+      <div className={cn(thumbClass, "bg-black/8 dark:bg-white/10")}>
+        <div className="absolute bottom-2 left-2 h-[1.125rem] w-14 rounded-md bg-black/10 dark:bg-white/10 xsm:bottom-1.5 xsm:left-1.5" />
+      </div>
       <div className={bodyClass}>
         {/* Tên đề: 2 dòng như card thật. */}
         <div className="flex h-[2.75rem] flex-col justify-around xsm:h-10">
           <div className={cn(skeletonBlock, "h-4 w-11/12")} />
           <div className={cn(skeletonBlock, "h-4 w-3/5")} />
         </div>
+        {/* Chip ngành + chip tín chỉ. */}
         <div className="flex gap-1.5">
-          <div className={cn(skeletonBlock, "h-5 w-24 rounded-full")} />
+          <div className={cn(skeletonBlock, "h-5 w-28 rounded-full")} />
           <div className={cn(skeletonBlock, "h-5 w-14 rounded-full")} />
         </div>
-        <div className={cn(skeletonBlock, "mt-auto h-3.5 w-3/4")} />
+        {/* Lượt thi · lượt thích · ngày tạo. */}
+        <div className="mt-auto flex items-center gap-3 pt-1 xsm:pt-0.5">
+          <div className={cn(skeletonBlock, "h-3.5 w-9")} />
+          <div className={cn(skeletonBlock, "h-3.5 w-7")} />
+          <div className={cn(skeletonBlock, "ml-auto h-3.5 w-16")} />
+        </div>
       </div>
+      {/* Tác giả + 2 nút thích / yêu thích. */}
       <div className={footerClass}>
         <div className="flex items-center gap-2">
-          <div className={cn(skeletonBlock, "h-6 w-6 rounded-full")} />
+          <div
+            className={cn(
+              skeletonBlock,
+              "h-6 w-6 rounded-full xsm:h-5 xsm:w-5",
+            )}
+          />
           <div className={cn(skeletonBlock, "h-3.5 w-20")} />
         </div>
-        <div className={cn(skeletonBlock, "h-8 w-[4.25rem] rounded-lg")} />
+        <div className="flex items-center gap-1">
+          <div className={cn(skeletonBlock, "h-8 w-8 rounded-lg")} />
+          <div className={cn(skeletonBlock, "h-8 w-8 rounded-lg")} />
+        </div>
       </div>
     </div>
   );
@@ -215,16 +233,16 @@ export default function CardExample({
     <article
       className={cn(
         wrapperClass,
-        // Xuất hiện lần lượt (fade + trượt lên).
-        "animate-in duration-500 ease-out fade-in fill-mode-both slide-in-from-bottom-4",
+        // Xuất hiện lần lượt (fade + trượt lên ngắn, nhanh → mượt, không phải chờ).
+        "animate-in duration-300 ease-out fade-in fill-mode-both slide-in-from-bottom-2",
         // Hover: nhấc card + bóng sâu hơn + viền cam nhạt.
-        "transition-[translate,box-shadow,border-color] hover:-translate-y-1 hover:border-primary/40 hover:shadow-[0_0.75rem_1.75rem_-0.5rem_rgba(0,0,0,0.18)]",
+        "transition-[translate,border-color] duration-200 hover:-translate-y-0.5 hover:border-primary/50",
         "motion-reduce:animate-none motion-reduce:transition-none motion-reduce:hover:translate-y-0",
-        "xsm:hover:translate-y-0 xsm:hover:border-disable xsm:hover:shadow-[0_1px_2px_rgba(0,0,0,0.05)] xsm:active:bg-theme/60",
+        "xsm:hover:translate-y-0 xsm:hover:border-disable xsm:active:bg-theme/60",
         className,
       )}
-      // Tối đa ~0.6s để danh sách dài không phải chờ.
-      style={{ animationDelay: `${Math.min(index, 10) * 60}ms` }}
+      // Lệch nhau 30ms, tối đa ~0.25s → cả trang hiện gần như cùng lúc nhưng vẫn có nhịp.
+      style={{ animationDelay: `${Math.min(index, 8) * 30}ms` }}
     >
       <div className={thumbClass}>
         <FallbackImage
@@ -247,7 +265,7 @@ export default function CardExample({
         {/* Đã làm đề này: hiện kèm điểm cao nhất của tôi. */}
         {bestScore != null && (
           <span
-            className="absolute top-2 right-2 flex items-center gap-1 rounded-md bg-emerald-600/90 px-1.5 py-0.5 text-[0.6875rem] font-semibold text-white shadow backdrop-blur-sm xsm:top-1.5 xsm:right-1.5"
+            className="absolute top-2 right-2 flex items-center gap-1 rounded-md bg-emerald-600/90 px-1.5 py-0.5 text-[0.6875rem] font-semibold text-white backdrop-blur-sm xsm:top-1.5 xsm:right-1.5"
             title="Điểm cao nhất của bạn ở đề này"
           >
             <FontAwesomeIcon className="text-[0.625rem]" icon={faCircleCheck} />
@@ -264,7 +282,7 @@ export default function CardExample({
           <span className="absolute top-2 left-2 flex flex-col items-start gap-1 xsm:top-1.5 xsm:left-1.5">
             {example.status === "pending" && (
               <span
-                className="rounded-md bg-sky-600 px-1.5 py-0.5 text-[0.6875rem] font-semibold text-white shadow"
+                className="rounded-md bg-sky-600 px-1.5 py-0.5 text-[0.6875rem] font-semibold text-white"
                 title="Đề sẽ hiện công khai sau khi được quản trị viên duyệt"
               >
                 Chờ duyệt
@@ -272,7 +290,7 @@ export default function CardExample({
             )}
             {example.status === "rejected" && (
               <span
-                className="rounded-md bg-rose-600 px-1.5 py-0.5 text-[0.6875rem] font-semibold text-white shadow"
+                className="rounded-md bg-rose-600 px-1.5 py-0.5 text-[0.6875rem] font-semibold text-white"
                 title={
                   example.review_note
                     ? `Lý do: ${example.review_note} — sửa đề để gửi duyệt lại`
@@ -284,7 +302,7 @@ export default function CardExample({
             )}
             {example.hidden_at && (
               <span
-                className="rounded-md bg-amber-500 px-1.5 py-0.5 text-[0.6875rem] font-semibold text-white shadow"
+                className="rounded-md bg-amber-500 px-1.5 py-0.5 text-[0.6875rem] font-semibold text-white"
                 title={example.hidden_reason ?? "Đề đang bị quản trị ẩn"}
               >
                 Đã bị ẩn
