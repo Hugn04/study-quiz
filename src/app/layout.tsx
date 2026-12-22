@@ -46,6 +46,7 @@ const baseMetadata: Metadata = {
   authors: [{ name: SITE.name, url: SITE.url || undefined }],
   creator: SITE.name,
   category: "education",
+  other: { "google-adsense-account": "ca-pub-7830893162068089" },
   formatDetection: { telephone: false, email: false, address: false },
   icons: { icon: "/favicon.ico", apple: "/logo192.png" },
   // Dev / chưa có tên miền thật → chặn index toàn site (xem ALLOW_INDEX).
